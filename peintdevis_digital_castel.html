@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PeintDevis - Relevé & Devis Peintre en Bâtiment</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#152033',
+                            900: '#0F172A',
+                        },
+                        teal: {
+                            500: '#14B8A6',
+                            600: '#0D9488',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+            color: #0F172A;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .btn-touch:active { transform: scale(0.93); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+
+        /* Styles spécifiques pour l'impression / export PDF */
+        @media print {
+            body {
+                background-color: white !important;
+                color: #0F172A !important;
+                font-size: 11px !important;
+            }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .print-flex { display: flex !important; }
+            #app-main {
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+            .print-card {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+            input, textarea, select {
+                border: none !important;
+                background: transparent !important;
+                -webkit-appearance: none;
+                appearance: none;
+                padding: 0 !important;
+                resize: none;
+            }
+            table { border-collapse: collapse; width: 100%; }
+            th, td { border-bottom: 1px solid #E2E8F0; padding: 6px 4px; }
+        }
+        .print-only { display: none; }
+        .print-flex { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+    <!-- ==================== LOGO SVG RÉUTILISABLE (DIGITAL CASTEL) ==================== -->
+    <template id="tpl-dc-logo">
+        <span class="inline-flex items-center gap-1.5 select-none" aria-label="DIGITAL CASTEL">
+            <svg class="h-7 w-auto shrink-0" viewBox="0 0 360 110" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo DIGITAL CASTEL">
+                <defs>
+                    <linearGradient id="dcTowerLeft" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#1E82E5"/>
+                        <stop offset="100%" stop-color="#0C4A94"/>
+                    </linearGradient>
+                </defs>
+                <text x="4" y="52" fill="#1778DC" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="38" letter-spacing="1">DIGITAL</text>
+                <text x="4" y="94" fill="#0A2E5C" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="38" letter-spacing="1">CASTEL</text>
+                <g fill="#1B7EE3">
+                    <rect x="176" y="56" width="9" height="9"/>
+                    <rect x="188" y="65" width="9" height="9"/>
+                    <rect x="178" y="75" width="8" height="8"/>
+                    <rect x="199" y="58" width="6" height="6"/>
+                    <rect x="201" y="76" width="5" height="5"/>
+                </g>
+                <path d="M214 96 L214 44 L224 44 L224 30 L238 30 L238 44 L249 44 L249 30 L263 30 L263 44 L274 44 L274 30 L288 30 L288 44 L298 44 L298 96 L271 96 L271 72 C271 61 264 55 256 55 C248 55 241 61 241 72 L241 96 Z" fill="url(#dcTowerLeft)"/>
+                <path d="M256 26 L256 96 L298 96 L298 44 L288 44 L288 30 L274 30 L274 44 L263 44 L263 30 Z" fill="#092B59" opacity="0.72"/>
+                <g stroke="#0A2E5C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                    <path d="M298 54 H322 L331 45 H342"/>
+                    <circle cx="345" cy="45" r="3.5" fill="#0A2E5C"/>
+                    <path d="M298 67 H334"/>
+                    <circle cx="338" cy="67" r="3.5" fill="#0A2E5C"/>
+                    <path d="M298 80 H318 L328 90 H340"/>
+                    <circle cx="343" cy="90" r="3.5" fill="#0A2E5C"/>
+                </g>
+            </svg>
+        </span>
+    </template>
+
+    <!-- ==================== HEADER FIXE (Masqué à l'impression) ==================== -->
+    <header class="no-print sticky top-0 z-30 bg-slate-900 text-white shadow-md">
+        <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+            <!-- Marque PeintDevis -->
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="bg-teal-500 text-slate-900 p-1.5 rounded-lg shadow-sm shrink-0">
+                    <i data-lucide="paint-roller" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-bold text-sm leading-tight tracking-tight">Peint<span class="text-teal-400">Devis</span></h1>
+                    <p id="header-client-name" class="text-[11px] text-slate-300 truncate max-w-[115px] sm:max-w-[175px]">Nouveau client</p>
+                </div>
+            </div>
+
+            <!-- Logo DIGITAL CASTEL dans le header -->
+            <div class="dc-brand-slot hidden sm:flex items-center bg-white rounded-xl px-2.5 py-1 shadow-xs shrink-0"></div>
+
+            <!-- Résumé Total HT / TTC en direct -->
+            <div onclick="switchTab('devis')" class="cursor-pointer bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl px-3 py-1.5 text-right transition shrink-0">
+                <div class="flex items-center justify-end gap-1.5">
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Est. TTC</span>
+                    <span id="header-total-ttc" class="text-sm sm:text-base font-extrabold text-teal-400">0,00 €</span>
+                </div>
+                <div class="text-[10px] text-slate-400 leading-none mt-0.5">
+                    HT : <span id="header-total-ht">0,00 €</span> • TVA <span id="header-tva-rate">10</span>%
+                </div>
+            </div>
+        </div>
+        <!-- Bandeau de signature DIGITAL CASTEL persistant -->
+        <div class="bg-slate-950/95 border-t border-slate-800 px-3 py-1">
+            <div class="max-w-3xl mx-auto flex items-center justify-between gap-2 text-[10px] text-slate-300">
+                <div class="dc-brand-slot-xs sm:hidden flex items-center bg-white rounded-md px-1.5 py-0.5 shrink-0"></div>
+                <p class="truncate">Devis réalisé avec un outil créé par <strong>WWW.DIGITAL-CASTEL.FR</strong> - L'artisan de votre visibilité numérique — Tous droits réservés</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENU PRINCIPAL ==================== -->
+    <main id="app-main" class="flex-1 w-full max-w-3xl mx-auto px-3 sm:px-4 pt-3 pb-36">
+        <div id="tab-content" class="animate-fade-in"></div>
+
+        <!-- Pied de page persistant (Écran + PDF) -->
+        <footer class="mt-6 bg-white border border-slate-200 rounded-2xl p-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-600">
+            <div class="dc-brand-slot flex items-center shrink-0"></div>
+            <p class="text-center sm:text-right leading-snug">
+                Devis réalisé avec un outil créé par <strong class="text-slate-900">WWW.DIGITAL-CASTEL.FR</strong> - L'artisan de votre visibilité numérique — Tous droits réservés
+            </p>
+        </footer>
+    </main>
+
+    <!-- ==================== NAVIGATION BASSE MOBILE (Masquée à l'impression) ==================== -->
+    <nav class="no-print fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
+        <div class="bg-slate-50 border-b border-slate-200 px-3 py-1">
+            <div class="max-w-3xl mx-auto flex items-center justify-center gap-2 text-[10px] text-slate-600 truncate">
+                <span class="dc-brand-slot-sm inline-flex items-center shrink-0"></span>
+                <span class="truncate">WWW.DIGITAL-CASTEL.FR — Tous droits réservés</span>
+            </div>
+        </div>
+        <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
+            <button data-tab="client" onclick="switchTab('client')" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 transition">
+                <i data-lucide="user" class="w-5 h-5"></i>
+                <span class="text-[11px] font-semibold">Client</span>
+            </button>
+            <button data-tab="pieces" onclick="switchTab('pieces')" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 transition">
+                <div class="relative">
+                    <i data-lucide="layout-grid" class="w-5 h-5"></i>
+                    <span id="nav-badge-pieces" class="absolute -top-1.5 -right-2.5 bg-teal-500 text-slate-900 text-[9px] font-bold px-1.5 rounded-full hidden">0</span>
+                </div>
+                <span class="text-[11px] font-semibold">Pièces</span>
+            </button>
+            <button data-tab="chantier" onclick="switchTab('chantier')" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 transition">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                <span class="text-[11px] font-semibold">Chantier</span>
+            </button>
+            <button data-tab="devis" onclick="switchTab('devis')" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 transition">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+                <span class="text-[11px] font-semibold">Devis</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MODALE : AJOUTER UNE PIÈCE ==================== -->
+    <div id="modal-room" class="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl animate-fade-in">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-lg text-slate-900">Nouvelle pièce</h3>
+                <button onclick="closeModal('modal-room')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="dc-modal-branding mb-3 p-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2"></div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Nom de la pièce</label>
+                    <input id="new-room-name" type="text" placeholder="Ex: Bureau, Chambre amis, Cage d'escalier..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-2">Choisir une icône</label>
+                    <div id="icon-picker" class="grid grid-cols-6 gap-2"></div>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="closeModal('modal-room')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm">Annuler</button>
+                    <button onclick="confirmAddRoom()" class="flex-1 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-600 text-slate-900 font-bold text-sm shadow-sm">Ajouter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE : LIGNE LIBRE DEVIS ==================== -->
+    <div id="modal-custom-line" class="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl animate-fade-in">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-lg text-slate-900">Ajouter une ligne au devis</h3>
+                <button onclick="closeModal('modal-custom-line')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="dc-modal-branding mb-3 p-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2"></div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Désignation</label>
+                    <input id="custom-line-desc" type="text" placeholder="Ex: Reprise fissure plafond, Nettoyage fin de chantier..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-500 outline-none text-sm">
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="fillCustomPreset('Nettoyage complet fin de chantier', 1, 'Forfait', 95)" class="text-[11px] bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-full font-medium">+ Nettoyage</button>
+                    <button type="button" onclick="fillCustomPreset('Traitement tache humidité / anti-moisissure', 1, 'Forfait', 120)" class="text-[11px] bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-full font-medium">+ Anti-humidité</button>
+                    <button type="button" onclick="fillCustomPreset('Pose baguette / corniche décorative', 6, 'ml', 18)" class="text-[11px] bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-full font-medium">+ Corniche</button>
+                    <button type="button" onclick="fillCustomPreset('Supplément couleur foncée / teinte spéciale', 1, 'Forfait', 75)" class="text-[11px] bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-full font-medium">+ Teinte spéciale</button>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Qté</label>
+                        <input id="custom-line-qty" type="number" step="0.5" min="0.5" value="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-teal-500 outline-none text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Unité</label>
+                        <select id="custom-line-unit" class="w-full px-2 py-2.5 rounded-xl border border-slate-300 focus:border-teal-500 outline-none text-sm font-semibold bg-white">
+                            <option value="Forfait">Forfait</option>
+                            <option value="m²">m²</option>
+                            <option value="ml">ml</option>
+                            <option value="U">U</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">PU HT (€)</label>
+                        <input id="custom-line-price" type="number" step="1" min="0" value="80" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-teal-500 outline-none text-sm font-semibold">
+                    </div>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="closeModal('modal-custom-line')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm">Annuler</button>
+                    <button onclick="confirmAddCustomLine()" class="flex-1 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-600 text-slate-900 font-bold text-sm shadow-sm">Ajouter au devis</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE : CONFIRMATION RÉINITIALISATION ==================== -->
+    <div id="modal-reset" class="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl animate-fade-in">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="bg-red-100 text-red-600 p-2 rounded-full">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-bold text-base text-slate-900">Réinitialiser / Nouveau devis ?</h3>
+            </div>
+            <div class="dc-modal-branding mb-3 p-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2"></div>
+            <p class="text-sm text-slate-600 mb-5">Toutes les informations client, pièces, surfaces et modifications de devis actuelles seront effacées. <strong>Vos tarifs personnalisés seront conservés.</strong></p>
+            <div class="flex gap-2">
+                <button onclick="closeModal('modal-reset')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm">Annuler</button>
+                <button onclick="confirmResetApp()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm">Tout réinitialiser</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE : MES TARIFS PERSISTANTS ==================== -->
+    <div id="modal-tarifs" class="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-2xl max-h-[90vh] flex flex-col rounded-t-2xl sm:rounded-2xl shadow-2xl animate-fade-in overflow-hidden">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-teal-500 text-slate-900 p-1.5 rounded-lg">
+                        <i data-lucide="tags" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base leading-tight">Mes tarifs personnalisés</h3>
+                        <p class="text-[11px] text-slate-300">Conservés automatiquement pour tous vos futurs chantiers</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-tarifs')" class="p-1.5 rounded-lg text-slate-300 hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="px-5 pt-3 shrink-0">
+                <div class="dc-modal-branding p-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2"></div>
+            </div>
+
+            <div id="tarifs-list-container" class="p-5 overflow-y-auto space-y-4 flex-1">
+                <!-- Injecté dynamiquement par renderTarifsModal() -->
+            </div>
+
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="exportTarifsJson()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs flex items-center gap-1">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Exporter JSON</span>
+                    </button>
+                    <label class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs flex items-center gap-1 cursor-pointer">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                        <span>Importer</span>
+                        <input type="file" accept="application/json" onchange="importTarifsJson(event)" class="hidden">
+                    </label>
+                    <button type="button" onclick="resetAllTarifsFactory()" class="px-3 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-semibold text-xs">
+                        Restaurer usine
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="applySavedTarifsToCurrentQuote()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-teal-400 font-bold text-xs">
+                        Appliquer au devis
+                    </button>
+                    <button type="button" onclick="closeModal('modal-tarifs')" class="px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-600 text-slate-900 font-bold text-xs">
+                        Fermer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST DE NOTIFICATION ==================== -->
+    <div id="toast" class="no-print fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl border border-slate-700 flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400"></i>
+        <span id="toast-msg">Enregistré</span>
+    </div>
+
+    <!-- ==================== LOGIQUE APPLICATIVE JAVASCRIPT ==================== -->
+    <script>
+        const STORAGE_KEY = 'peintdevis_artisan_v1';
+        const TARIFS_STORAGE_KEY = 'peintdevis_tarifs_v1';
+
+        // Catalogue de référence des tarifs unitaires (usine)
+        const FACTORY_RATES = {
+            prep_lessivage: 5,
+            prep_rebouchage: 9,
+            prep_ratissage: 18,
+            prep_decollage: 12,
+            wall_sous_couche: 6,
+            wall_1_couche: 10,
+            wall_2_couches: 16,
+            ceil_prep: 10,
+            ceil_sous_couche: 6,
+            ceil_2_couches: 18,
+            plinthe_ml: 7.5,
+            porte_u: 65,
+            fenetre_u: 55,
+            radiateur_u: 45,
+            revetement_m2: 24,
+            ch_protection: 140,
+            ch_echafaudage: 220,
+            ch_lessivage: 110,
+            ch_fournitures: 320,
+            ch_dechets: 85,
+            ch_deplacement: 65,
+        };
+
+        const RATE_META = [
+            { key: 'prep_lessivage', label: 'Préparation : Lessivage / dégraissage', unit: 'm²', cat: 'Préparation murs', lineId: 'p_lessivage' },
+            { key: 'prep_rebouchage', label: 'Préparation : Rebouchage / Enduit 1 passe', unit: 'm²', cat: 'Préparation murs', lineId: 'p_rebouchage' },
+            { key: 'prep_ratissage', label: 'Préparation : Ratissage complet 2 passes', unit: 'm²', cat: 'Préparation murs', lineId: 'p_ratissage' },
+            { key: 'prep_decollage', label: 'Préparation : Décollage papier peint', unit: 'm²', cat: 'Préparation murs', lineId: 'p_decollage' },
+            { key: 'wall_sous_couche', label: 'Murs : Impression / Sous-couche', unit: 'm²', cat: 'Peinture murs & plafonds', lineId: 'w_souscouche' },
+            { key: 'wall_1_couche', label: 'Murs : 1 couche finition', unit: 'm²', cat: 'Peinture murs & plafonds', lineId: 'w_1couche' },
+            { key: 'wall_2_couches', label: 'Murs : 2 couches finition', unit: 'm²', cat: 'Peinture murs & plafonds', lineId: 'w_2couches' },
+            { key: 'ceil_prep', label: 'Plafonds : Enduit / préparation', unit: 'm²', cat: 'Peinture murs & plafonds', lineId: 'c_prep' },
+            { key: 'ceil_sous_couche', label: 'Plafonds : Sous-couche', unit: 'm²', cat: 'Peinture murs & plafonds', lineId: 'c_souscouche' },
+            { key: 'ceil_2_couches', label: 'Plafonds : 2 couches blanc mat', unit: 'm²', cat: 'Peinture murs & plafonds', lineId: 'c_2couches' },
+            { key: 'plinthe_ml', label: 'Plinthes (préparation + 2 couches)', unit: 'ml', cat: 'Menuiseries & revêtements', lineId: 'b_plinthes' },
+            { key: 'porte_u', label: 'Portes & huisseries', unit: 'U', cat: 'Menuiseries & revêtements', lineId: 'b_portes' },
+            { key: 'fenetre_u', label: 'Fenêtres / volets / boiseries', unit: 'U', cat: 'Menuiseries & revêtements', lineId: 'b_fenetres' },
+            { key: 'radiateur_u', label: 'Radiateurs', unit: 'U', cat: 'Menuiseries & revêtements', lineId: 'b_radiateurs' },
+            { key: 'revetement_m2', label: 'Revêtement mural (toile / intissé)', unit: 'm²', cat: 'Menuiseries & revêtements', lineId: 'b_revetement' },
+            { key: 'ch_protection', label: 'Protection sols, meubles & bâches', unit: 'Forfait', cat: 'Chantier & fournitures', lineId: 'ch_ch_protection' },
+            { key: 'ch_echafaudage', label: 'Échafaudage / grande hauteur', unit: 'Forfait', cat: 'Chantier & fournitures', lineId: 'ch_ch_echafaudage' },
+            { key: 'ch_lessivage', label: 'Lessivage / décapage global', unit: 'Forfait', cat: 'Chantier & fournitures', lineId: 'ch_ch_lessivage' },
+            { key: 'ch_fournitures', label: 'Fourniture peintures & enduits', unit: 'Forfait', cat: 'Chantier & fournitures', lineId: 'ch_ch_fournitures' },
+            { key: 'ch_dechets', label: 'Évacuation déchets & nettoyage', unit: 'Forfait', cat: 'Chantier & fournitures', lineId: 'ch_ch_dechets' },
+            { key: 'ch_deplacement', label: 'Forfait déplacement & outillage', unit: 'Forfait', cat: 'Chantier & fournitures', lineId: 'ch_ch_deplacement' },
+        ];
+
+        function loadTarifs() {
+            try {
+                const raw = localStorage.getItem(TARIFS_STORAGE_KEY);
+                if (!raw) return { ...FACTORY_RATES };
+                const parsed = JSON.parse(raw);
+                return { ...FACTORY_RATES, ...parsed };
+            } catch (e) {
+                return { ...FACTORY_RATES };
+            }
+        }
+
+        let artisanRates = loadTarifs();
+
+        function saveTarifs(msg = false) {
+            try {
+                localStorage.setItem(TARIFS_STORAGE_KEY, JSON.stringify(artisanRates));
+                if (msg) showToast(msg);
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function isCustomRate(key) {
+            return Math.abs((Number(artisanRates[key]) || 0) - (Number(FACTORY_RATES[key]) || 0)) > 0.001;
+        }
+
+        function getRateKeyFromLineId(lineId) {
+            const meta = RATE_META.find(m => m.lineId === lineId);
+            return meta ? meta.key : null;
+        }
+
+        // Prestations globales de chantier & fournitures (tarifs dynamiques liés à artisanRates)
+        const CHANTIER_ITEMS = [
+            { id: 'ch_protection', label: 'Protection sols, meubles & bâches', unit: 'Forfait', desc: 'Mise en place protections sols, rubans de masquage et bâches meubles' },
+            { id: 'ch_echafaudage', label: 'Échafaudage / Escabeau grande hauteur', unit: 'Forfait', desc: 'Montage, location et démontage échafaudage intérieur/extérieur' },
+            { id: 'ch_lessivage', label: 'Lessivage / Décapage global', unit: 'Forfait', desc: 'Lessivage préparatoire des supports et dégraissage' },
+            { id: 'ch_fournitures', label: 'Fourniture peintures, enduits & impressions', unit: 'Forfait', desc: 'Lot fournitures professionnelles (peintures, enduits, abrasifs)' },
+            { id: 'ch_dechets', label: 'Évacuation déchets & nettoyage chantier', unit: 'Forfait', desc: 'Tri, évacuation emballages et remise au propre des lieux' },
+            { id: 'ch_deplacement', label: 'Forfait déplacement & outillage', unit: 'Forfait', desc: 'Frais de déplacement et mise à disposition du matériel' },
+        ];
+
+        const ROOM_ICONS = ['sofa', 'utensils', 'bed', 'bath', 'door-open', 'footprints', 'home', 'trees', 'laptop', 'box'];
+
+        const FINITIONS = ['Mat', 'Velours', 'Satin', 'Lessivable'];
+
+        function getDefaultState() {
+            return {
+                activeTab: 'pieces',
+                selectedRoomId: 'salon',
+                artisan: {
+                    company: 'PeintPro Artisanat',
+                    address: '12 Rue des Artisans, 35410 Châteaugiron',
+                    phone: '06 12 34 56 78',
+                    email: 'contact@peintpro-artisan.fr',
+                    siret: 'SIRET : 123 456 789 00012'
+                },
+                client: {
+                    name: '',
+                    address: '',
+                    phone: '',
+                    email: '',
+                    quoteNumber: 'PD-' + new Date().getFullYear() + '-001',
+                    date: new Date().toISOString().split('T')[0],
+                    validity: '30 jours'
+                },
+                rooms: [
+                    createRoom('salon', 'Salon / Séjour', 'sofa', 6, 4, 2.5),
+                    createRoom('cuisine', 'Cuisine', 'utensils', 3.5, 3, 2.5),
+                    createRoom('chambre', 'Chambre', 'bed', 4, 3.2, 2.5),
+                    createRoom('sdb', 'Salle de bain', 'bath', 2.8, 2.2, 2.5),
+                    createRoom('couloir', 'Couloir / Entrée', 'home', 5, 1.4, 2.5),
+                    createRoom('wc', 'WC', 'door-open', 1.6, 1.0, 2.5),
+                    createRoom('escalier', 'Escalier', 'footprints', 3.5, 2.0, 4.8),
+                    createRoom('facade', 'Façade / Extérieur', 'trees', 8, 0, 3.0),
+                ],
+                chantier: { ch_protection: 1, ch_deplacement: 1 },
+                chantierNote: '',
+                devis: {
+                    tvaRate: 10,
+                    discountType: 'percent',
+                    discountValue: 0,
+                    overrides: {},
+                    customLines: [],
+                    paymentTerms: 'Acompte 30% à la signature, solde à la fin des travaux.'
+                }
+            };
+        }
+
+        function createRoom(id, name, icon, length = 4, width = 3, height = 2.5) {
+            return {
+                id, name, icon,
+                length, width, height,
+                doorsDeduct: 1,
+                windowsDeduct: 1,
+                customDeductM2: 0,
+                prep: { lessivage: false, rebouchage: true, ratissage: false, decollage: false },
+                wall: { sousCouche: false, oneCoat: false, twoCoats: true, finition: 'Velours' },
+                ceiling: { prep: false, sousCouche: false, twoCoats: false },
+                plinthesEnabled: false,
+                plinthesCustomMl: '',
+                portes: 0,
+                fenetres: 0,
+                radiateurs: 0,
+                revetementM2: 0,
+                note: ''
+            };
+        }
+
+        let state = loadState();
+        let selectedNewRoomIcon = 'box';
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return cloneDefaultState();
+                return { ...cloneDefaultState(), ...JSON.parse(raw) };
+            } catch (e) {
+                return cloneDefaultState();
+            }
+        }
+
+        function cloneDefaultState() {
+            const base = getDefaultState();
+            try {
+                if (typeof structuredClone === 'function') {
+                    return structuredClone(base);
+                }
+            } catch (e) {
+                // Fallback JSON ci-dessous
+            }
+            return JSON.parse(JSON.stringify(base));
+        }
+
+        function clearPeintDevisStorage() {
+            const targets = [localStorage, sessionStorage];
+            targets.forEach(storage => {
+                try {
+                    const keysToRemove = [];
+                    for (let i = 0; i < storage.length; i++) {
+                        const key = storage.key(i);
+                        if (!key) continue;
+                        const lower = key.toLowerCase();
+                        if (
+                            key === STORAGE_KEY ||
+                            lower.startsWith('peintdevis') ||
+                            lower.startsWith('voltdevis')
+                        ) {
+                            keysToRemove.push(key);
+                        }
+                    }
+                    keysToRemove.forEach(k => storage.removeItem(k));
+                } catch (e) {
+                    console.error('Erreur purge stockage:', e);
+                }
+            });
+        }
+
+        function syncQuoteFromRooms(forceResetOverrides = false) {
+            if (forceResetOverrides && state && state.devis) {
+                state.devis.overrides = {};
+                state.devis.customLines = [];
+                state.devis.discountValue = 0;
+                state.devis.discountType = 'percent';
+                state.devis.tvaRate = 10;
+            }
+            const lines = buildDevisLines();
+            updateHeaderAndBadges();
+            return lines;
+        }
+
+        function resetFormFieldsDom() {
+            const container = document.getElementById('tab-content');
+            if (!container) return;
+            container.querySelectorAll('input, textarea, select').forEach(el => {
+                if (el.type === 'checkbox' || el.type === 'radio') {
+                    el.checked = false;
+                } else if (el.tagName === 'SELECT') {
+                    el.selectedIndex = 0;
+                } else {
+                    el.value = '';
+                }
+            });
+        }
+
+        function saveState(msg = false) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                updateHeaderAndBadges();
+                if (msg) showToast(msg);
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+                toast.classList.remove('opacity-100');
+            }, 2200);
+        }
+
+        function formatEuro(val) {
+            return (Number(val) || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+        }
+
+        function round1(val) {
+            return Math.round((Number(val) || 0) * 10) / 10;
+        }
+
+        // Calculs géométriques automatiques d'une pièce
+        function calcRoomMetrics(room) {
+            const L = Math.max(0, Number(room.length) || 0);
+            const l = Math.max(0, Number(room.width) || 0);
+            const H = Math.max(0, Number(room.height) || 0);
+            const ceilArea = round1(L * l);
+            const perimeter = round1(l === 0 ? L : 2 * (L + l));
+            const rawWallArea = round1(perimeter * H);
+            const deductDoors = (Number(room.doorsDeduct) || 0) * 1.8;
+            const deductWindows = (Number(room.windowsDeduct) || 0) * 1.5;
+            const customDeduct = Number(room.customDeductM2) || 0;
+            const totalDeduct = round1(deductDoors + deductWindows + customDeduct);
+            const netWallArea = round1(Math.max(0, rawWallArea - totalDeduct));
+            const plinthesMl = room.plinthesCustomMl !== '' && !isNaN(Number(room.plinthesCustomMl))
+                ? round1(Number(room.plinthesCustomMl))
+                : perimeter;
+            return { L, l, H, ceilArea, perimeter, rawWallArea, totalDeduct, netWallArea, plinthesMl };
+        }
+
+        // Construction des lignes du devis depuis les pièces + chantier + lignes libres
+        function buildDevisLines() {
+            const lines = [];
+
+            const addOrOverride = (id, rateKey, desc, detail, qty, unit, defaultPrice) => {
+                if (qty <= 0) return;
+                const ov = state.devis.overrides[id] || {};
+                if (ov.deleted) return;
+                const basePrice = rateKey ? (Number(artisanRates[rateKey]) || defaultPrice) : defaultPrice;
+                const effectivePrice = ov.unitPrice !== undefined ? ov.unitPrice : basePrice;
+                const customRate = rateKey ? (isCustomRate(rateKey) || (ov.unitPrice !== undefined && Math.abs(ov.unitPrice - FACTORY_RATES[rateKey]) > 0.001)) : false;
+                lines.push({
+                    id,
+                    rateKey,
+                    customRate,
+                    desc: ov.desc !== undefined ? ov.desc : desc,
+                    detail,
+                    qty: ov.qty !== undefined ? ov.qty : round1(qty),
+                    unit: ov.unit !== undefined ? ov.unit : unit,
+                    unitPrice: effectivePrice,
+                });
+            };
+
+            // Agrégation par poste pour les pièces
+            let agg = {
+                lessivage: 0, rebouchage: 0, ratissage: 0, decollage: 0,
+                wallSousCouche: 0, wall1: 0, wall2: 0,
+                ceilPrep: 0, ceilSousCouche: 0, ceil2: 0,
+                plinthes: 0, portes: 0, fenetres: 0, radiateurs: 0, revetement: 0,
+                finitionsSet: new Set()
+            };
+
+            state.rooms.forEach(r => {
+                const m = calcRoomMetrics(r);
+                if (r.prep.lessivage) agg.lessivage += m.netWallArea;
+                if (r.prep.rebouchage) agg.rebouchage += m.netWallArea;
+                if (r.prep.ratissage) agg.ratissage += m.netWallArea;
+                if (r.prep.decollage) agg.decollage += m.netWallArea;
+
+                if (r.wall.sousCouche) agg.wallSousCouche += m.netWallArea;
+                if (r.wall.oneCoat) agg.wall1 += m.netWallArea;
+                if (r.wall.twoCoats) {
+                    agg.wall2 += m.netWallArea;
+                    agg.finitionsSet.add(r.wall.finition || 'Velours');
+                }
+                if (r.wall.oneCoat && !r.wall.twoCoats) {
+                    agg.finitionsSet.add(r.wall.finition || 'Velours');
+                }
+
+                if (r.ceiling.prep) agg.ceilPrep += m.ceilArea;
+                if (r.ceiling.sousCouche) agg.ceilSousCouche += m.ceilArea;
+                if (r.ceiling.twoCoats) agg.ceil2 += m.ceilArea;
+
+                if (r.plinthesEnabled) agg.plinthes += m.plinthesMl;
+                agg.portes += Number(r.portes) || 0;
+                agg.fenetres += Number(r.fenetres) || 0;
+                agg.radiateurs += Number(r.radiateurs) || 0;
+                agg.revetement += Number(r.revetementM2) || 0;
+            });
+
+            const finitionLabel = Array.from(agg.finitionsSet).join(' / ') || 'Velours';
+
+            addOrOverride('p_lessivage', 'prep_lessivage', 'Préparation murs : Lessivage / dégraissage', 'Surfaces nettes cumulées', agg.lessivage, 'm²', FACTORY_RATES.prep_lessivage);
+            addOrOverride('p_rebouchage', 'prep_rebouchage', 'Préparation murs : Rebouchage / Enduit 1 passe', 'Reprise fissures & ponçage', agg.rebouchage, 'm²', FACTORY_RATES.prep_rebouchage);
+            addOrOverride('p_ratissage', 'prep_ratissage', 'Préparation murs : Ratissage complet 2 passes', 'Enduit général + ponçage fin', agg.ratissage, 'm²', FACTORY_RATES.prep_ratissage);
+            addOrOverride('p_decollage', 'prep_decollage', 'Grattage / Décollage papier peint existant', 'Dépose & préparation support', agg.decollage, 'm²', FACTORY_RATES.prep_decollage);
+
+            addOrOverride('w_souscouche', 'wall_sous_couche', 'Impression / Sous-couche acrylique murs', 'Application uniforme', agg.wallSousCouche, 'm²', FACTORY_RATES.wall_sous_couche);
+            addOrOverride('w_1couche', 'wall_1_couche', `Peinture murs : 1 couche (Finition ${finitionLabel})`, 'Fourniture & application', agg.wall1, 'm²', FACTORY_RATES.wall_1_couche);
+            addOrOverride('w_2couches', 'wall_2_couches', `Peinture murs : 2 couches (Finition ${finitionLabel})`, 'Fourniture & application pro', agg.wall2, 'm²', FACTORY_RATES.wall_2_couches);
+
+            addOrOverride('c_prep', 'ceil_prep', 'Préparation / Enduit plafonds', 'Rebouchage & ponçage', agg.ceilPrep, 'm²', FACTORY_RATES.ceil_prep);
+            addOrOverride('c_souscouche', 'ceil_sous_couche', 'Sous-couche / Impression plafonds', 'Avant mise en peinture', agg.ceilSousCouche, 'm²', FACTORY_RATES.ceil_sous_couche);
+            addOrOverride('c_2couches', 'ceil_2_couches', 'Peinture plafonds : 2 couches blanc mat', 'Fourniture & application', agg.ceil2, 'm²', FACTORY_RATES.ceil_2_couches);
+
+            addOrOverride('b_plinthes', 'plinthe_ml', 'Peinture plinthes (préparation + 2 couches)', 'Linéaire cumulé', agg.plinthes, 'ml', FACTORY_RATES.plinthe_ml);
+            addOrOverride('b_portes', 'porte_u', 'Peinture portes & huisseries / bâtis', 'Préparation + 2 couches laque', agg.portes, 'U', FACTORY_RATES.porte_u);
+            addOrOverride('b_fenetres', 'fenetre_u', 'Peinture fenêtres / volets / boiseries', 'Ponçage + protection + 2 couches', agg.fenetres, 'U', FACTORY_RATES.fenetre_u);
+            addOrOverride('b_radiateurs', 'radiateur_u', 'Peinture radiateurs (peinture spéciale)', 'Dégraissage + 2 couches', agg.radiateurs, 'U', FACTORY_RATES.radiateur_u);
+            addOrOverride('b_revetement', 'revetement_m2', 'Pose revêtement mural (Toile de verre / Papier peint)', 'Encollage & pose soignée', agg.revetement, 'm²', FACTORY_RATES.revetement_m2);
+
+            // Chantier global
+            CHANTIER_ITEMS.forEach(item => {
+                const qty = Number(state.chantier[item.id]) || 0;
+                if (qty > 0) {
+                    addOrOverride(`ch_${item.id}`, item.id, item.desc, 'Préparation & chantier', qty, item.unit, FACTORY_RATES[item.id] || 0);
+                }
+            });
+
+            // Lignes libres
+            (state.devis.customLines || []).forEach(cl => {
+                lines.push({
+                    id: cl.id,
+                    rateKey: null,
+                    customRate: false,
+                    desc: cl.desc,
+                    detail: 'Prestation spécifique',
+                    qty: Number(cl.qty) || 1,
+                    unit: cl.unit || 'Forfait',
+                    unitPrice: Number(cl.unitPrice) || 0,
+                    isCustom: true
+                });
+            });
+
+            return lines;
+        }
+
+        function computeTotals() {
+            const lines = buildDevisLines();
+            const subTotalHT = lines.reduce((s, l) => s + (Number(l.qty) * Number(l.unitPrice)), 0);
+            const dVal = Number(state.devis.discountValue) || 0;
+            const discountHT = dVal > 0
+                ? (state.devis.discountType === 'percent' ? subTotalHT * (dVal / 100) : dVal)
+                : 0;
+            const totalHT = Math.max(0, subTotalHT - discountHT);
+            const tvaRate = Number(state.devis.tvaRate) || 0;
+            const tvaAmount = totalHT * (tvaRate / 100);
+            const totalTTC = totalHT + tvaAmount;
+            return { lines, subTotalHT, discountHT, totalHT, tvaRate, tvaAmount, totalTTC };
+        }
+
+        function updateHeaderAndBadges() {
+            const totals = computeTotals();
+            document.getElementById('header-total-ttc').textContent = formatEuro(totals.totalTTC);
+            document.getElementById('header-total-ht').textContent = formatEuro(totals.totalHT);
+            document.getElementById('header-tva-rate').textContent = totals.tvaRate;
+            document.getElementById('header-client-name').textContent = state.client.name.trim() || 'Nouveau client';
+
+            const badge = document.getElementById('nav-badge-pieces');
+            const activeRooms = state.rooms.filter(r => r.wall.twoCoats || r.wall.oneCoat || r.ceiling.twoCoats || r.plinthesEnabled || r.portes > 0).length;
+            if (activeRooms > 0) {
+                badge.textContent = activeRooms;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function switchTab(tab) {
+            state.activeTab = tab;
+            saveState();
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function hydrateBranding() {
+            const tpl = document.getElementById('tpl-dc-logo');
+            if (!tpl) return;
+            const logoHtml = tpl.innerHTML;
+
+            document.querySelectorAll('.dc-brand-slot').forEach(el => { el.innerHTML = logoHtml; });
+            document.querySelectorAll('.dc-brand-slot-sm').forEach(el => { el.innerHTML = logoHtml.replace('h-7', 'h-4'); });
+            document.querySelectorAll('.dc-brand-slot-xs').forEach(el => { el.innerHTML = logoHtml.replace('h-7', 'h-4'); });
+            document.querySelectorAll('.dc-modal-branding').forEach(el => {
+                el.innerHTML = `
+                    <span class="shrink-0">${logoHtml.replace('h-7', 'h-5')}</span>
+                    <span class="text-[10px] text-slate-600 leading-tight text-right">Devis réalisé avec un outil créé par <strong>WWW.DIGITAL-CASTEL.FR</strong> - L'artisan de votre visibilité numérique — Tous droits réservés</span>
+                `;
+            });
+        }
+
+        function render() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === state.activeTab;
+                btn.classList.toggle('text-teal-600', isActive);
+                btn.classList.toggle('text-slate-500', !isActive);
+                btn.classList.toggle('bg-teal-50/60', isActive);
+            });
+
+            const container = document.getElementById('tab-content');
+            if (state.activeTab === 'client') container.innerHTML = renderClientTab();
+            else if (state.activeTab === 'pieces') container.innerHTML = renderPiecesTab();
+            else if (state.activeTab === 'chantier') container.innerHTML = renderChantierTab();
+            else if (state.activeTab === 'devis') container.innerHTML = renderDevisTab();
+
+            hydrateBranding();
+            updateHeaderAndBadges();
+            lucide.createIcons();
+        }
+
+        // ==================== ONGLET 1 : CLIENT ====================
+        function renderClientTab() {
+            const c = state.client;
+            const a = state.artisan;
+            return `
+                <div class="space-y-4">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200">
+                        <div class="flex items-center gap-2.5 mb-4">
+                            <div class="bg-slate-900 text-teal-400 p-2 rounded-xl">
+                                <i data-lucide="user" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-base text-slate-900">Informations Client & Devis</h2>
+                                <p class="text-xs text-slate-500">En-tête du devis client</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">N° de devis</label>
+                                    <input type="text" value="${escapeHtml(c.quoteNumber)}" oninput="updateClient('quoteNumber', this.value)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-teal-500 outline-none text-sm font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Date</label>
+                                    <input type="date" value="${escapeHtml(c.date)}" oninput="updateClient('date', this.value)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-teal-500 outline-none text-sm font-semibold">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Nom & Prénom / Société</label>
+                                <input type="text" value="${escapeHtml(c.name)}" oninput="updateClient('name', this.value)" placeholder="Ex: M. et Mme Martin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-500 outline-none text-sm font-medium">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Adresse du chantier</label>
+                                <input type="text" value="${escapeHtml(c.address)}" oninput="updateClient('address', this.value)" placeholder="Ex: 8 Rue des Fleurs, 35410 Châteaugiron" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-500 outline-none text-sm">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Téléphone</label>
+                                    <input type="tel" value="${escapeHtml(c.phone)}" oninput="updateClient('phone', this.value)" placeholder="06 00 00 00 00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-500 outline-none text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email</label>
+                                    <input type="email" value="${escapeHtml(c.email)}" oninput="updateClient('email', this.value)" placeholder="client@email.fr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-500 outline-none text-sm">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Taux de TVA par défaut</label>
+                                    <div class="grid grid-cols-3 gap-1.5">
+                                        ${[5.5, 10, 20].map(rate => `
+                                            <button type="button" onclick="setTva(${rate})" class="py-2 rounded-xl text-xs font-bold border transition ${Number(state.devis.tvaRate) === rate ? 'bg-slate-900 text-teal-400 border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                                                ${rate}%
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Validité du devis</label>
+                                    <input type="text" value="${escapeHtml(c.validity)}" oninput="updateClient('validity', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-teal-500 outline-none text-sm font-medium">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Coordonnées Artisan Peintre -->
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200">
+                        <h3 class="font-bold text-sm text-slate-900 mb-3 flex items-center gap-2">
+                            <i data-lucide="building-2" class="w-4 h-4 text-teal-600"></i>
+                            <span>Mon entreprise de peinture</span>
+                        </h3>
+                        <div class="space-y-2.5">
+                            <input type="text" value="${escapeHtml(a.company)}" oninput="updateArtisan('company', this.value)" placeholder="Nom de l'entreprise" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold">
+                            <input type="text" value="${escapeHtml(a.address)}" oninput="updateArtisan('address', this.value)" placeholder="Adresse" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" value="${escapeHtml(a.phone)}" oninput="updateArtisan('phone', this.value)" placeholder="Téléphone" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                                <input type="text" value="${escapeHtml(a.siret)}" oninput="updateArtisan('siret', this.value)" placeholder="SIRET" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                            <input type="email" value="${escapeHtml(a.email)}" oninput="updateArtisan('email', this.value)" placeholder="Email" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                    </div>
+
+                    <button onclick="switchTab('pieces')" class="w-full bg-teal-500 hover:bg-teal-600 text-slate-900 font-bold py-3.5 rounded-2xl shadow-sm flex items-center justify-center gap-2 transition">
+                        <span>Passer au métré des pièces</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function updateClient(field, val) {
+            state.client[field] = val;
+            saveState();
+        }
+
+        function updateArtisan(field, val) {
+            state.artisan[field] = val;
+            saveState();
+        }
+
+        // ==================== ONGLET 2 : PIÈCES (MÉTRÉ & TRAVAUX) ====================
+        function renderPiecesTab() {
+            const room = state.rooms.find(r => r.id === state.selectedRoomId) || state.rooms[0];
+            if (room && room.id !== state.selectedRoomId) state.selectedRoomId = room.id;
+            const m = calcRoomMetrics(room);
+
+            return `
+                <div class="space-y-3.5">
+                    <!-- Pilules de sélection horizontale des pièces -->
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                        ${state.rooms.map(r => {
+                            const active = r.id === room.id;
+                            return `
+                                <button onclick="selectRoom('${r.id}')" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border transition ${active ? 'bg-slate-900 text-teal-400 border-slate-900 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                                    <i data-lucide="${r.icon}" class="w-3.5 h-3.5"></i>
+                                    <span>${escapeHtml(r.name)}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                        <button onclick="openAddRoomModal()" class="shrink-0 flex items-center gap-1 px-3 py-2 rounded-full text-xs font-bold bg-teal-100 text-teal-800 border border-teal-300 hover:bg-teal-200 transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Pièce</span>
+                        </button>
+                    </div>
+
+                    <!-- En-tête de la pièce avec renommage / duplication / suppression -->
+                    <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                            <div class="bg-slate-100 text-slate-800 p-2 rounded-xl shrink-0">
+                                <i data-lucide="${room.icon}" class="w-5 h-5"></i>
+                            </div>
+                            <input type="text" value="${escapeHtml(room.name)}" onchange="renameRoom('${room.id}', this.value)" class="font-bold text-base text-slate-900 bg-transparent border-b border-transparent focus:border-teal-500 outline-none w-full truncate">
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="duplicateRoom('${room.id}')" title="Dupliquer" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                            </button>
+                            ${state.rooms.length > 1 ? `
+                            <button onclick="deleteRoom('${room.id}')" title="Supprimer" class="p-2 rounded-xl text-slate-400 hover:bg-red-50 hover:text-red-600">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Calculateur de dimensions & surfaces -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+                        <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+                            <i data-lucide="ruler" class="w-4 h-4 text-teal-600"></i>
+                            <span>Dimensions & Calcul automatique</span>
+                        </h3>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Longueur (m)</label>
+                                <input type="number" step="0.1" min="0" value="${room.length}" oninput="updateRoomDim('${room.id}', 'length', this.value)" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-bold text-center outline-none focus:border-teal-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Largeur (m)</label>
+                                <input type="number" step="0.1" min="0" value="${room.width}" oninput="updateRoomDim('${room.id}', 'width', this.value)" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-bold text-center outline-none focus:border-teal-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Hauteur (m)</label>
+                                <input type="number" step="0.1" min="0" value="${room.height}" oninput="updateRoomDim('${room.id}', 'height', this.value)" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-bold text-center outline-none focus:border-teal-500">
+                            </div>
+                        </div>
+
+                        <!-- Ouvertures à déduire -->
+                        <div class="grid grid-cols-3 gap-2 pt-1">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Portes (-1,8m²)</label>
+                                <input type="number" min="0" step="1" value="${room.doorsDeduct}" oninput="updateRoomDim('${room.id}', 'doorsDeduct', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Fenêtres (-1,5m²)</label>
+                                <input type="number" min="0" step="1" value="${room.windowsDeduct}" oninput="updateRoomDim('${room.id}', 'windowsDeduct', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Déduc. libre m²</label>
+                                <input type="number" min="0" step="0.5" value="${room.customDeductM2}" oninput="updateRoomDim('${room.id}', 'customDeductM2', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-center">
+                            </div>
+                        </div>
+
+                        <!-- Résultats calculés -->
+                        <div class="grid grid-cols-4 gap-1.5 pt-2 border-t border-slate-100 text-center">
+                            <div class="bg-slate-50 rounded-xl p-2">
+                                <div class="text-[9px] text-slate-500 uppercase font-bold">Plafond</div>
+                                <div class="text-xs font-extrabold text-slate-900">${m.ceilArea} m²</div>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-2">
+                                <div class="text-[9px] text-slate-500 uppercase font-bold">Périmètre</div>
+                                <div class="text-xs font-extrabold text-slate-900">${m.perimeter} ml</div>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-2">
+                                <div class="text-[9px] text-slate-500 uppercase font-bold">Murs brute</div>
+                                <div class="text-xs font-extrabold text-slate-700">${m.rawWallArea} m²</div>
+                            </div>
+                            <div class="bg-teal-50 border border-teal-200 rounded-xl p-2">
+                                <div class="text-[9px] text-teal-700 uppercase font-bold">Murs net</div>
+                                <div class="text-xs font-extrabold text-teal-800">${m.netWallArea} m²</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Préparation des murs -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
+                        <h3 class="font-bold text-sm text-slate-900">Préparation murs (${m.netWallArea} m²)</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            ${renderToggleBtn(room.prep.lessivage, 'Lessivage', `${artisanRates.prep_lessivage} €/m²`, `toggleRoomObj('${room.id}', 'prep', 'lessivage')`)}
+                            ${renderToggleBtn(room.prep.rebouchage, 'Rebouchage / Enduit', `${artisanRates.prep_rebouchage} €/m²`, `toggleRoomObj('${room.id}', 'prep', 'rebouchage')`)}
+                            ${renderToggleBtn(room.prep.ratissage, 'Ratissage 2 passes', `${artisanRates.prep_ratissage} €/m²`, `toggleRoomObj('${room.id}', 'prep', 'ratissage')`)}
+                            ${renderToggleBtn(room.prep.decollage, 'Décollage papier peint', `${artisanRates.prep_decollage} €/m²`, `toggleRoomObj('${room.id}', 'prep', 'decollage')`)}
+                        </div>
+                    </div>
+
+                    <!-- Peinture murs & finition -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+                        <h3 class="font-bold text-sm text-slate-900">Peinture murs (${m.netWallArea} m²)</h3>
+                        <div class="grid grid-cols-3 gap-2">
+                            ${renderToggleBtn(room.wall.sousCouche, 'Sous-couche', `${artisanRates.wall_sous_couche} €/m²`, `toggleRoomObj('${room.id}', 'wall', 'sousCouche')`)}
+                            ${renderToggleBtn(room.wall.oneCoat, '1 couche', `${artisanRates.wall_1_couche} €/m²`, `toggleRoomObj('${room.id}', 'wall', 'oneCoat')`)}
+                            ${renderToggleBtn(room.wall.twoCoats, '2 couches', `${artisanRates.wall_2_couches} €/m²`, `toggleRoomObj('${room.id}', 'wall', 'twoCoats')`)}
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1.5">Finition souhaitée</label>
+                            <div class="grid grid-cols-4 gap-1.5">
+                                ${FINITIONS.map(fin => `
+                                    <button type="button" onclick="setRoomFinition('${room.id}', '${fin}')" class="py-1.5 rounded-lg text-[11px] font-bold border transition ${room.wall.finition === fin ? 'bg-slate-900 text-teal-400 border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                                        ${fin}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Peinture Plafond -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
+                        <h3 class="font-bold text-sm text-slate-900">Peinture plafond (${m.ceilArea} m²)</h3>
+                        <div class="grid grid-cols-3 gap-2">
+                            ${renderToggleBtn(room.ceiling.prep, 'Enduit / Prép.', `${artisanRates.ceil_prep} €/m²`, `toggleRoomObj('${room.id}', 'ceiling', 'prep')`)}
+                            ${renderToggleBtn(room.ceiling.sousCouche, 'Sous-couche', `${artisanRates.ceil_sous_couche} €/m²`, `toggleRoomObj('${room.id}', 'ceiling', 'sousCouche')`)}
+                            ${renderToggleBtn(room.ceiling.twoCoats, '2 couches blanc mat', `${artisanRates.ceil_2_couches} €/m²`, `toggleRoomObj('${room.id}', 'ceiling', 'twoCoats')`)}
+                        </div>
+                    </div>
+
+                    <!-- Plinthes, Boiseries, Radiateurs & Revêtement -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs divide-y divide-slate-100 overflow-hidden">
+                        <div class="p-3.5 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="font-semibold text-sm text-slate-900">Plinthes (${m.plinthesMl} ml)</div>
+                                <div class="text-[11px] text-slate-500">${artisanRates.plinthe_ml} € HT / ml (lié au périmètre)</div>
+                            </div>
+                            <button onclick="togglePlinthes('${room.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${room.plinthesEnabled ? 'bg-teal-500 text-slate-900 border-teal-600' : 'bg-slate-100 text-slate-600 border-slate-200'}">
+                                ${room.plinthesEnabled ? 'Inclus' : 'Ajouter'}
+                            </button>
+                        </div>
+
+                        ${renderCounterRow(room.id, 'portes', 'Portes & Huisseries', artisanRates.porte_u + ' € / u', room.portes)}
+                        ${renderCounterRow(room.id, 'fenetres', 'Fenêtres / Volets / Boiseries', artisanRates.fenetre_u + ' € / u', room.fenetres)}
+                        ${renderCounterRow(room.id, 'radiateurs', 'Radiateurs', artisanRates.radiateur_u + ' € / u', room.radiateurs)}
+
+                        <div class="p-3.5 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="font-semibold text-sm text-slate-900">Revêtement mural (m²)</div>
+                                <div class="text-[11px] text-slate-500">Toile de verre / Papier peint (${artisanRates.revetement_m2} €/m²)</div>
+                            </div>
+                            <input type="number" min="0" step="0.5" value="${room.revetementM2}" oninput="updateRoomDim('${room.id}', 'revetementM2', this.value)" class="w-20 px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-bold text-center outline-none focus:border-teal-500">
+                        </div>
+                    </div>
+
+                    <!-- Note de chantier pièce -->
+                    <div class="bg-white rounded-2xl px-3.5 py-2.5 border border-slate-200 flex items-center gap-2">
+                        <i data-lucide="sticky-note" class="w-4 h-4 text-teal-600 shrink-0"></i>
+                        <input type="text" value="${escapeHtml(room.note || '')}" oninput="updateRoomNote('${room.id}', this.value)" placeholder="Note pour ${escapeHtml(room.name)} (couleur souhaitée, fissures, humidité...)" class="w-full text-xs bg-transparent outline-none text-slate-700">
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderToggleBtn(active, title, subtitle, onClickJs) {
+            return `
+                <button type="button" onclick="${onClickJs}" class="btn-touch p-2.5 rounded-xl border text-left transition ${active ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                    <div class="text-[11px] font-bold leading-tight">${title}</div>
+                    <div class="text-[10px] mt-0.5 ${active ? 'text-teal-400' : 'text-slate-500'}">${subtitle}</div>
+                </button>
+            `;
+        }
+
+        function renderCounterRow(roomId, field, label, sub, val) {
+            return `
+                <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 ${val > 0 ? 'bg-teal-50/40' : ''}">
+                    <div>
+                        <div class="font-semibold text-sm text-slate-900">${label}</div>
+                        <div class="text-[11px] text-slate-500">${sub}</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="stepRoomField('${roomId}', '${field}', -1)" class="btn-touch w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center border border-slate-200">
+                            <i data-lucide="minus" class="w-4 h-4"></i>
+                        </button>
+                        <span class="w-7 text-center font-extrabold text-base ${val > 0 ? 'text-teal-600' : 'text-slate-400'}">${val}</span>
+                        <button onclick="stepRoomField('${roomId}', '${field}', 1)" class="btn-touch w-10 h-10 rounded-xl bg-slate-900 hover:bg-slate-800 text-teal-400 flex items-center justify-center shadow-xs">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectRoom(id) { state.selectedRoomId = id; saveState(); render(); }
+        function renameRoom(id, name) {
+            const r = state.rooms.find(x => x.id === id);
+            if (r && name.trim()) { r.name = name.trim(); saveState(); render(); }
+        }
+        function updateRoomDim(id, field, val) {
+            const r = state.rooms.find(x => x.id === id);
+            if (!r) return;
+            r[field] = Math.max(0, parseFloat(val) || 0);
+            saveState();
+            render();
+        }
+        function toggleRoomObj(id, section, key) {
+            const r = state.rooms.find(x => x.id === id);
+            if (!r) return;
+            r[section][key] = !r[section][key];
+            saveState();
+            render();
+        }
+        function setRoomFinition(id, fin) {
+            const r = state.rooms.find(x => x.id === id);
+            if (!r) return;
+            r.wall.finition = fin;
+            saveState();
+            render();
+        }
+        function togglePlinthes(id) {
+            const r = state.rooms.find(x => x.id === id);
+            if (!r) return;
+            r.plinthesEnabled = !r.plinthesEnabled;
+            saveState();
+            render();
+        }
+        function stepRoomField(id, field, delta) {
+            const r = state.rooms.find(x => x.id === id);
+            if (!r) return;
+            r[field] = Math.max(0, (Number(r[field]) || 0) + delta);
+            saveState();
+            render();
+        }
+        function updateRoomNote(id, val) {
+            const r = state.rooms.find(x => x.id === id);
+            if (r) { r.note = val; saveState(); }
+        }
+
+        function openAddRoomModal() {
+            document.getElementById('new-room-name').value = '';
+            selectedNewRoomIcon = 'box';
+            renderIconPicker();
+            openModal('modal-room');
+        }
+        function renderIconPicker() {
+            document.getElementById('icon-picker').innerHTML = ROOM_ICONS.map(icon => `
+                <button type="button" onclick="selectNewIcon('${icon}')" class="p-2.5 rounded-xl border flex items-center justify-center transition ${selectedNewRoomIcon === icon ? 'bg-slate-900 text-teal-400 border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                    <i data-lucide="${icon}" class="w-4 h-4"></i>
+                </button>
+            `).join('');
+            lucide.createIcons();
+        }
+        function selectNewIcon(icon) { selectedNewRoomIcon = icon; renderIconPicker(); }
+        function confirmAddRoom() {
+            const name = document.getElementById('new-room-name').value.trim();
+            if (!name) { showToast('Saisissez un nom de pièce'); return; }
+            const id = 'room_' + Date.now();
+            state.rooms.push(createRoom(id, name, selectedNewRoomIcon, 4, 3, 2.5));
+            state.selectedRoomId = id;
+            closeModal('modal-room');
+            saveState('Pièce ajoutée');
+            render();
+        }
+        function duplicateRoom(id) {
+            const orig = state.rooms.find(r => r.id === id);
+            if (!orig) return;
+            const copy = JSON.parse(JSON.stringify(orig));
+            copy.id = 'room_' + Date.now();
+            copy.name = orig.name + ' (copie)';
+            state.rooms.push(copy);
+            state.selectedRoomId = copy.id;
+            saveState('Pièce dupliquée');
+            render();
+        }
+        function deleteRoom(id) {
+            if (state.rooms.length <= 1) return;
+            state.rooms = state.rooms.filter(r => r.id !== id);
+            state.selectedRoomId = state.rooms[0].id;
+            saveState('Pièce supprimée');
+            render();
+        }
+
+        // ==================== ONGLET 3 : CHANTIER & FOURNITURES ====================
+        function renderChantierTab() {
+            let totalCh = 0;
+            CHANTIER_ITEMS.forEach(it => totalCh += (state.chantier[it.id] || 0) * (Number(artisanRates[it.id]) || 0));
+
+            return `
+                <div class="space-y-4">
+                    <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-teal-500 text-slate-900 p-2 rounded-xl">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-base">Chantier & Fournitures</h2>
+                                <p class="text-xs text-slate-300">Protections, accès & logistique</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[10px] uppercase text-slate-400">Sous-total HT</div>
+                            <div class="font-extrabold text-teal-400 text-base">${formatEuro(totalCh)}</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs divide-y divide-slate-100 overflow-hidden">
+                        ${CHANTIER_ITEMS.map(it => {
+                            const qty = state.chantier[it.id] || 0;
+                            const rateVal = Number(artisanRates[it.id]) || 0;
+                            const customBadge = isCustomRate(it.id) ? '<span class="ml-1.5 text-[9px] font-bold bg-teal-100 text-teal-800 px-1.5 py-0.5 rounded-full">Tarif perso</span>' : '';
+                            return `
+                                <div class="px-3.5 py-3 flex items-center justify-between gap-2 ${qty > 0 ? 'bg-teal-50/40' : ''}">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="font-semibold text-sm text-slate-900 leading-snug flex items-center flex-wrap">${it.label}${customBadge}</div>
+                                        <div class="text-[11px] text-slate-500 mt-0.5">${rateVal} € HT / ${it.unit}</div>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <button onclick="stepChantier('${it.id}', -1)" class="btn-touch w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center border border-slate-200">
+                                            <i data-lucide="minus" class="w-4 h-4"></i>
+                                        </button>
+                                        <span class="w-7 text-center font-extrabold text-base ${qty > 0 ? 'text-teal-600' : 'text-slate-400'}">${qty}</span>
+                                        <button onclick="stepChantier('${it.id}', 1)" class="btn-touch w-10 h-10 rounded-xl bg-slate-900 hover:bg-slate-800 text-teal-400 flex items-center justify-center shadow-xs">
+                                            <i data-lucide="plus" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-3.5 border border-slate-200">
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Notes logistique / accès</label>
+                        <textarea rows="2" oninput="state.chantierNote = this.value; saveState();" placeholder="Ex: Stationnement difficile, code immeuble, teintes validées par le client..." class="w-full text-xs border border-slate-200 rounded-xl p-2.5 outline-none focus:border-teal-500">${escapeHtml(state.chantierNote || '')}</textarea>
+                    </div>
+
+                    <button onclick="switchTab('devis')" class="w-full bg-teal-500 hover:bg-teal-600 text-slate-900 font-bold py-3.5 rounded-2xl shadow-sm flex items-center justify-center gap-2 transition">
+                        <span>Générer & ajuster le devis</span>
+                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function stepChantier(id, delta) {
+            const cur = state.chantier[id] || 0;
+            const next = Math.max(0, cur + delta);
+            if (next === 0) delete state.chantier[id];
+            else state.chantier[id] = next;
+            saveState();
+            render();
+        }
+
+        // ==================== ONGLET 4 : DEVIS MODIFIABLE ====================
+        function renderDevisTab() {
+            const totals = computeTotals();
+            const d = state.devis;
+
+            return `
+                <div class="space-y-4">
+                    <!-- En-tête PDF (visible uniquement à l'impression) -->
+                    <div class="print-only border-b-2 border-slate-900 pb-4 mb-4">
+                        <div class="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-200">
+                            <div class="dc-brand-slot flex items-center"></div>
+                            <p class="text-[10px] text-slate-600 text-right">
+                                Devis réalisé avec un outil créé par <strong>WWW.DIGITAL-CASTEL.FR</strong> - L'artisan de votre visibilité numérique — Tous droits réservés
+                            </p>
+                        </div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h1 class="text-2xl font-extrabold text-slate-900">${escapeHtml(state.artisan.company)}</h1>
+                                <p class="text-xs text-slate-600">${escapeHtml(state.artisan.address)}</p>
+                                <p class="text-xs text-slate-600">${escapeHtml(state.artisan.phone)} • ${escapeHtml(state.artisan.email)}</p>
+                                <p class="text-xs text-slate-500 mt-1">${escapeHtml(state.artisan.siret)}</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-xl font-bold text-slate-900">DEVIS ESTIMATIF</div>
+                                <p class="text-xs text-slate-600">N° : <strong>${escapeHtml(state.client.quoteNumber)}</strong></p>
+                                <p class="text-xs text-slate-600">Date : ${state.client.date}</p>
+                                <p class="text-xs text-slate-600">Validité : ${escapeHtml(state.client.validity)}</p>
+                            </div>
+                        </div>
+                        <div class="mt-3 p-3 bg-slate-100 rounded-lg">
+                            <p class="text-[10px] font-bold uppercase text-slate-500">Client :</p>
+                            <p class="font-bold text-sm">${escapeHtml(state.client.name || 'Non renseigné')}</p>
+                            <p class="text-xs">${escapeHtml(state.client.address || '')}</p>
+                            <p class="text-xs">${escapeHtml(state.client.phone || '')} ${escapeHtml(state.client.email || '')}</p>
+                        </div>
+                    </div>
+
+                    <!-- Barre d'actions rapides -->
+                    <div class="no-print grid grid-cols-2 sm:grid-cols-5 gap-2">
+                        <button onclick="openCustomLineModal()" class="bg-teal-500 hover:bg-teal-600 text-slate-900 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-xs">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Ligne libre</span>
+                        </button>
+                        <button onclick="openTarifsModal()" class="bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-300 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                            <i data-lucide="tags" class="w-4 h-4"></i>
+                            <span>Mes tarifs</span>
+                        </button>
+                        <button onclick="copyQuoteSummary()" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-xs">
+                            <i data-lucide="share-2" class="w-4 h-4 text-teal-400"></i>
+                            <span>Copier SMS/WA</span>
+                        </button>
+                        <button onclick="window.print()" class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            <span>PDF / Imprimer</span>
+                        </button>
+                        <button onclick="openModal('modal-reset')" class="col-span-2 sm:col-span-1 bg-white hover:bg-red-50 text-red-600 border border-red-200 font-semibold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>Nouveau</span>
+                        </button>
+                    </div>
+
+                    <!-- Lignes du devis -->
+                    <div class="print-card bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                            <h2 class="font-bold text-sm text-slate-900">Détail du devis (${totals.lines.length} lignes)</h2>
+                            <span class="no-print text-[11px] text-slate-500">Modifiable en direct</span>
+                        </div>
+
+                        ${totals.lines.length === 0 ? `
+                            <div class="p-8 text-center">
+                                <p class="text-sm font-semibold text-slate-700">Aucun poste sélectionné</p>
+                                <p class="text-xs text-slate-500 mt-1 mb-3">Configurez vos pièces ou le chantier pour générer automatiquement le devis.</p>
+                                <button onclick="switchTab('pieces')" class="bg-slate-900 text-teal-400 px-4 py-2 rounded-xl text-xs font-bold">Aller aux pièces</button>
+                            </div>
+                        ` : `
+                            <div class="divide-y divide-slate-100">
+                                ${totals.lines.map(l => `
+                                    <div class="p-3 sm:p-3.5 hover:bg-slate-50/70 transition">
+                                        <div class="flex items-start justify-between gap-2 mb-2">
+                                            <div class="flex items-center gap-1.5 flex-1 min-w-0">
+                                                <input type="text" value="${escapeHtml(l.desc)}" onchange="editLine('${l.id}', 'desc', this.value, ${!!l.isCustom})" class="flex-1 font-semibold text-sm text-slate-900 bg-transparent border-b border-transparent focus:border-teal-500 outline-none">
+                                                ${l.customRate ? '<span class="no-print shrink-0 text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-200 px-2 py-0.5 rounded-full">Tarif perso</span>' : ''}
+                                            </div>
+                                            <button onclick="deleteLine('${l.id}', ${!!l.isCustom})" class="no-print p-1 text-slate-300 hover:text-red-500">
+                                                <i data-lucide="x" class="w-4 h-4"></i>
+                                            </button>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2 text-xs">
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                <div class="flex items-center bg-slate-100 rounded-lg px-2 py-1">
+                                                    <span class="text-slate-500 mr-1">Qté</span>
+                                                    <input type="number" step="0.5" min="0" value="${l.qty}" onchange="editLine('${l.id}', 'qty', this.value, ${!!l.isCustom})" class="w-12 bg-transparent font-bold text-slate-900 outline-none text-center">
+                                                </div>
+                                                <select onchange="editLine('${l.id}', 'unit', this.value, ${!!l.isCustom})" class="bg-slate-100 rounded-lg px-2 py-1 font-semibold text-slate-700 outline-none">
+                                                    ${['m²', 'ml', 'U', 'Forfait'].map(u => `<option value="${u}" ${l.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+                                                </select>
+                                                <div class="flex items-center bg-slate-100 rounded-lg px-2 py-1">
+                                                    <span class="text-slate-500 mr-1">PU</span>
+                                                    <input type="number" step="0.5" min="0" value="${l.unitPrice}" onchange="editLine('${l.id}', 'unitPrice', this.value, ${!!l.isCustom})" class="w-14 bg-transparent font-bold text-slate-900 outline-none text-right">
+                                                    <span class="text-slate-500 ml-0.5">€</span>
+                                                </div>
+                                            </div>
+                                            <div class="font-extrabold text-sm text-slate-900 shrink-0">${formatEuro(l.qty * l.unitPrice)}</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+
+                    <!-- TVA, Remise & Totaux -->
+                    <div class="print-card bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-4">
+                        <div class="no-print grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b border-slate-100">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1.5">Taux de TVA</label>
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    ${[5.5, 10, 20].map(rate => `
+                                        <button type="button" onclick="setTva(${rate})" class="py-1.5 rounded-lg text-xs font-bold border transition ${Number(d.tvaRate) === rate ? 'bg-slate-900 text-teal-400 border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                                            ${rate}%
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1.5">Remise globale</label>
+                                <div class="flex gap-1.5">
+                                    <input type="number" min="0" step="1" value="${d.discountValue}" oninput="setDiscountValue(this.value)" placeholder="0" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold outline-none focus:border-teal-500">
+                                    <button type="button" onclick="toggleDiscountType()" class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
+                                        ${d.discountType === 'percent' ? '%' : '€'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5 text-sm">
+                            <div class="flex justify-between text-slate-600">
+                                <span>Sous-total HT</span>
+                                <span class="font-semibold">${formatEuro(totals.subTotalHT)}</span>
+                            </div>
+                            ${totals.discountHT > 0 ? `
+                            <div class="flex justify-between text-teal-600">
+                                <span>Remise (${d.discountType === 'percent' ? d.discountValue + '%' : formatEuro(d.discountValue)})</span>
+                                <span class="font-semibold">- ${formatEuro(totals.discountHT)}</span>
+                            </div>` : ''}
+                            <div class="flex justify-between text-slate-800 font-semibold">
+                                <span>Total HT Net</span>
+                                <span>${formatEuro(totals.totalHT)}</span>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span>TVA (${totals.tvaRate}%)</span>
+                                <span class="font-semibold">${formatEuro(totals.tvaAmount)}</span>
+                            </div>
+                            <div class="flex justify-between items-center pt-2.5 mt-2 border-t-2 border-slate-900">
+                                <span class="font-extrabold text-base text-slate-900">TOTAL TTC</span>
+                                <span class="font-extrabold text-xl text-teal-600">${formatEuro(totals.totalTTC)}</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
+                            <p><strong>Validité :</strong> ${escapeHtml(state.client.validity)}</p>
+                            <p><strong>Conditions de règlement :</strong> ${escapeHtml(d.paymentTerms)}</p>
+                        </div>
+
+                        <!-- Bloc signature visible à l'impression PDF -->
+                        <div class="print-only pt-8 grid grid-cols-2 gap-8">
+                            <div class="border border-slate-300 rounded-lg p-3 h-24">
+                                <p class="text-[10px] font-bold uppercase text-slate-500">Bon pour accord - Signature Client</p>
+                            </div>
+                            <div class="border border-slate-300 rounded-lg p-3 h-24">
+                                <p class="text-[10px] font-bold uppercase text-slate-500">Cachet & Signature Artisan</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function editLine(id, field, val, isCustom) {
+            const parsed = (field === 'qty' || field === 'unitPrice') ? Math.max(0, parseFloat(val) || 0) : val;
+            if (isCustom) {
+                const cl = state.devis.customLines.find(x => x.id === id);
+                if (cl) cl[field] = parsed;
+            } else {
+                if (!state.devis.overrides[id]) state.devis.overrides[id] = {};
+                state.devis.overrides[id][field] = parsed;
+                // Persistance automatique du tarif unitaire modifié dans le catalogue de l'artisan
+                if (field === 'unitPrice') {
+                    const rateKey = getRateKeyFromLineId(id);
+                    if (rateKey) {
+                        artisanRates[rateKey] = parsed;
+                        saveTarifs('Tarif enregistré pour vos futurs devis');
+                    }
+                }
+            }
+            saveState();
+            render();
+        }
+        // ==================== MODALE MES TARIFS PERSISTANTS ====================
+        function openTarifsModal() {
+            renderTarifsModal();
+            openModal('modal-tarifs');
+        }
+
+        function renderTarifsModal() {
+            const container = document.getElementById('tarifs-list-container');
+            const categories = [...new Set(RATE_META.map(m => m.cat))];
+
+            container.innerHTML = categories.map(cat => {
+                const items = RATE_META.filter(m => m.cat === cat);
+                return `
+                    <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                        <div class="px-4 py-2 bg-slate-100 text-xs font-bold text-slate-700 uppercase tracking-wide">${cat}</div>
+                        <div class="divide-y divide-slate-100">
+                            ${items.map(item => {
+                                const curVal = Number(artisanRates[item.key]) || 0;
+                                const baseVal = Number(FACTORY_RATES[item.key]) || 0;
+                                const isPerso = isCustomRate(item.key);
+                                return `
+                                    <div class="px-4 py-2.5 flex items-center justify-between gap-3 ${isPerso ? 'bg-teal-50/50' : 'bg-white'}">
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <span class="text-xs sm:text-sm font-semibold text-slate-900">${item.label}</span>
+                                                ${isPerso ? '<span class="text-[10px] font-bold bg-teal-100 text-teal-800 px-1.5 py-0.5 rounded-full">Tarif perso</span>' : ''}
+                                            </div>
+                                            <div class="text-[10px] text-slate-500">Unité : ${item.unit} • Réf. usine : ${baseVal} €</div>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <input type="number" step="0.5" min="0" value="${curVal}" onchange="updateArtisanRate('${item.key}', this.value)" class="w-20 px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-right outline-none focus:border-teal-500">
+                                            <span class="text-xs text-slate-500 font-semibold">€</span>
+                                            ${isPerso ? `
+                                                <button type="button" onclick="resetSingleRate('${item.key}')" title="Réinitialiser ce tarif" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50">
+                                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                                </button>
+                                            ` : '<span class="w-7"></span>'}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            hydrateBranding();
+            lucide.createIcons();
+        }
+
+        function updateArtisanRate(key, val) {
+            artisanRates[key] = Math.max(0, parseFloat(val) || 0);
+            saveTarifs('Tarif mis à jour');
+            renderTarifsModal();
+            render();
+        }
+
+        function resetSingleRate(key) {
+            artisanRates[key] = FACTORY_RATES[key];
+            saveTarifs('Tarif restauré');
+            renderTarifsModal();
+            render();
+        }
+
+        function resetAllTarifsFactory() {
+            artisanRates = { ...FACTORY_RATES };
+            saveTarifs('Tous les tarifs restaurés aux valeurs usine');
+            renderTarifsModal();
+            render();
+        }
+
+        function applySavedTarifsToCurrentQuote() {
+            const nextOverrides = {};
+            Object.entries(state.devis.overrides || {}).forEach(([lineId, ov]) => {
+                const { unitPrice, ...rest } = ov;
+                if (Object.keys(rest).length > 0) nextOverrides[lineId] = rest;
+            });
+            state.devis.overrides = nextOverrides;
+            saveState('Tarifs enregistrés appliqués au devis en cours');
+            closeModal('modal-tarifs');
+            render();
+        }
+
+        function exportTarifsJson() {
+            const blob = new Blob([JSON.stringify({ version: 1, rates: artisanRates }, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'peintdevis-tarifs-artisan.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Export JSON téléchargé');
+        }
+
+        function importTarifsJson(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    const imported = data && data.rates ? data.rates : data;
+                    if (!imported || typeof imported !== 'object') throw new Error('Format invalide');
+                    const merged = { ...FACTORY_RATES };
+                    Object.keys(FACTORY_RATES).forEach(k => {
+                        if (imported[k] !== undefined && !isNaN(Number(imported[k]))) {
+                            merged[k] = Math.max(0, Number(imported[k]));
+                        }
+                    });
+                    artisanRates = merged;
+                    saveTarifs('Tarifs importés avec succès');
+                    renderTarifsModal();
+                    render();
+                } catch (err) {
+                    showToast('Fichier JSON de tarifs invalide');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function confirmResetApp() {
+            localStorage.removeItem(STORAGE_KEY);
+            state = getDefaultState();
+            closeModal('modal-reset');
+            showToast('Nouveau devis prêt (tarifs conservés)');
+            render();
+        }
+        function setTva(rate) { state.devis.tvaRate = rate; saveState(); render(); }
+        function setDiscountValue(val) { state.devis.discountValue = Math.max(0, parseFloat(val) || 0); saveState(); render(); }
+        function toggleDiscountType() { state.devis.discountType = state.devis.discountType === 'percent' ? 'amount' : 'percent'; saveState(); render(); }
+
+        function openCustomLineModal() {
+            document.getElementById('custom-line-desc').value = '';
+            document.getElementById('custom-line-qty').value = '1';
+            document.getElementById('custom-line-unit').value = 'Forfait';
+            document.getElementById('custom-line-price').value = '80';
+            openModal('modal-custom-line');
+        }
+        function fillCustomPreset(desc, qty, unit, price) {
+            document.getElementById('custom-line-desc').value = desc;
+            document.getElementById('custom-line-qty').value = qty;
+            document.getElementById('custom-line-unit').value = unit;
+            document.getElementById('custom-line-price').value = price;
+        }
+        function confirmAddCustomLine() {
+            const desc = document.getElementById('custom-line-desc').value.trim();
+            if (!desc) { showToast('Saisissez une désignation'); return; }
+            state.devis.customLines.push({
+                id: 'custom_' + Date.now(),
+                desc,
+                qty: parseFloat(document.getElementById('custom-line-qty').value) || 1,
+                unit: document.getElementById('custom-line-unit').value || 'Forfait',
+                unitPrice: parseFloat(document.getElementById('custom-line-price').value) || 0
+            });
+            closeModal('modal-custom-line');
+            saveState('Ligne ajoutée au devis');
+            render();
+        }
+
+        function copyQuoteSummary() {
+            const totals = computeTotals();
+            const c = state.client;
+            let text = `🎨 DEVIS ESTIMATIF PEINTURE - ${state.artisan.company}\n`;
+            text += `N° ${c.quoteNumber} • Date : ${c.date}\n`;
+            if (c.name) text += `Client : ${c.name}\n`;
+            if (c.address) text += `Chantier : ${c.address}\n`;
+            text += `\n--- DÉTAIL ---\n`;
+            totals.lines.forEach(l => {
+                text += `• ${l.qty} ${l.unit} - ${l.desc} : ${formatEuro(l.qty * l.unitPrice)} HT\n`;
+            });
+            text += `\nTotal HT : ${formatEuro(totals.totalHT)}\n`;
+            text += `TVA (${totals.tvaRate}%) : ${formatEuro(totals.tvaAmount)}\n`;
+            text += `TOTAL TTC ESTIMÉ : ${formatEuro(totals.totalTTC)}\n`;
+            text += `\nContact : ${state.artisan.phone}\n`;
+            text += `Devis réalisé avec un outil créé par WWW.DIGITAL-CASTEL.FR - L'artisan de votre visibilité numérique — Tous droits réservés`;
+
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Résumé copié pour SMS / WhatsApp !');
+            } catch (e) {
+                showToast('Impossible de copier automatiquement');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+        function confirmResetApp() {
+            // 1. Purge complète des clés liées à PeintDevis / VoltDevis
+            clearPeintDevisStorage();
+
+            // 2. Réinitialisation de l'état en mémoire via clone profond
+            const preservedArtisan = state && state.artisan
+                ? JSON.parse(JSON.stringify(state.artisan))
+                : getDefaultState().artisan;
+
+            state = cloneDefaultState();
+            state.artisan = preservedArtisan;
+            state.activeTab = 'client';
+            state.selectedRoomId = state.rooms[0] ? state.rooms[0].id : 'salon';
+            state.chantier = {};
+            state.chantierNote = '';
+
+            // 3. Re-synchronisation propre des lignes de devis
+            syncQuoteFromRooms(true);
+
+            // 4. Nettoyage explicite des champs DOM résiduels puis sauvegarde propre
+            resetFormFieldsDom();
+            saveState();
+
+            // 5. Fermeture de la modale, rendu complet et notification
+            closeModal('modal-reset');
+            hydrateBranding();
+            render();
+            showToast('Nouveau devis initialisé');
+        }
+        function escapeHtml(str) {
+            if (str === undefined || str === null) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            hydrateBranding();
+            render();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VertDevis - Relevé & Devis Paysagiste</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        forest: {
+                            800: '#166534',
+                            700: '#15803d',
+                            900: '#14532d',
+                        },
+                        sand: {
+                            100: '#f5efe6',
+                            200: '#e7dcc8',
+                            700: '#8c6d46',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f5;
+            color: #102a1d;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .btn-touch:active {
+            transform: scale(0.93);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #102a1d !important;
+                font-size: 12px;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            #app-main {
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+            .print-card {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+            input, textarea, select {
+                border: none !important;
+                background: transparent !important;
+                -webkit-appearance: none;
+                appearance: none;
+                padding: 0 !important;
+                resize: none;
+            }
+        }
+        .print-only {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-[#f4f7f5] text-[#102a1d] min-h-screen flex flex-col">
+
+    <!-- ==================== LOGO SVG RÉUTILISABLE (DIGITAL CASTEL) ==================== -->
+    <template id="tpl-dc-logo">
+        <span class="inline-flex items-center gap-2 select-none" aria-label="DIGITAL CASTEL">
+            <svg class="h-7 w-auto shrink-0" viewBox="0 0 360 110" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo DIGITAL CASTEL">
+                <defs>
+                    <linearGradient id="dcTowerLeft" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#1E82E5"/>
+                        <stop offset="100%" stop-color="#0C4A94"/>
+                    </linearGradient>
+                </defs>
+                <text x="4" y="52" fill="#1778DC" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="38" letter-spacing="1">DIGITAL</text>
+                <text x="4" y="94" fill="#0A2E5C" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="38" letter-spacing="1">CASTEL</text>
+                <g fill="#1B7EE3">
+                    <rect x="176" y="56" width="9" height="9"/>
+                    <rect x="188" y="65" width="9" height="9"/>
+                    <rect x="178" y="75" width="8" height="8"/>
+                    <rect x="199" y="58" width="6" height="6"/>
+                    <rect x="201" y="76" width="5" height="5"/>
+                </g>
+                <path d="M214 96 L214 44 L224 44 L224 30 L238 30 L238 44 L249 44 L249 30 L263 30 L263 44 L274 44 L274 30 L288 30 L288 44 L298 44 L298 96 L271 96 L271 72 C271 61 264 55 256 55 C248 55 241 61 241 72 L241 96 Z" fill="url(#dcTowerLeft)"/>
+                <path d="M256 26 L256 96 L298 96 L298 44 L288 44 L288 30 L274 30 L274 44 L263 44 L263 30 Z" fill="#092B59" opacity="0.72"/>
+                <g stroke="#0A2E5C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                    <path d="M298 54 H322 L331 45 H342"/>
+                    <circle cx="345" cy="45" r="3.5" fill="#0A2E5C"/>
+                    <path d="M298 67 H334"/>
+                    <circle cx="338" cy="67" r="3.5" fill="#0A2E5C"/>
+                    <path d="M298 80 H318 L328 90 H340"/>
+                    <circle cx="343" cy="90" r="3.5" fill="#0A2E5C"/>
+                </g>
+            </svg>
+        </span>
+    </template>
+
+    <!-- ==================== HEADER STICKY ==================== -->
+    <header class="no-print sticky top-0 z-30 bg-[#14532d] text-white shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="bg-[#e7dcc8] text-[#14532d] p-1.5 rounded-lg shadow-sm shrink-0">
+                    <i data-lucide="sprout" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-extrabold text-sm leading-tight tracking-tight">Vert<span class="text-[#e7dcc8]">Devis</span></h1>
+                    <p id="header-client-name" class="text-[11px] text-emerald-100 truncate max-w-[125px] sm:max-w-[190px]">Nouveau chantier</p>
+                </div>
+            </div>
+
+            <div class="dc-brand-slot hidden sm:flex items-center bg-white rounded-xl px-2.5 py-1 shadow-xs shrink-0"></div>
+
+            <button onclick="switchTab('devis')" class="cursor-pointer bg-[#166534] hover:bg-[#15803d] border border-emerald-500/40 rounded-xl px-3 py-1.5 text-right transition shrink-0">
+                <div class="flex items-center justify-end gap-1.5">
+                    <span class="text-[10px] uppercase tracking-wider text-emerald-200 font-semibold">TTC</span>
+                    <span id="header-total-ttc" class="text-sm sm:text-base font-extrabold text-[#f5efe6]">0,00 €</span>
+                </div>
+                <div class="text-[10px] text-emerald-100 leading-none mt-0.5">
+                    HT : <span id="header-total-ht">0,00 €</span> • TVA <span id="header-tva-rate">10</span>%
+                </div>
+            </button>
+        </div>
+
+        <div class="bg-[#0f3d21] border-t border-emerald-700/60 px-3 py-1">
+            <div class="max-w-3xl mx-auto flex items-center justify-between gap-2 text-[10px] text-emerald-100">
+                <div class="dc-brand-slot sm:hidden flex items-center bg-white rounded-md px-1.5 py-0.5 shrink-0"></div>
+                <p class="truncate">Devis réalisé avec un outil créé par <strong>WWW.DIGITAL-CASTEL.FR</strong> - L'artisan de votre visibilité numérique — Tous droits réservés.</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENU PRINCIPAL ==================== -->
+    <main id="app-main" class="flex-1 w-full max-w-3xl mx-auto px-3 sm:px-4 pt-3 pb-36">
+        <div id="tab-content" class="animate-fade-in"></div>
+
+        <footer class="mt-6 bg-white border border-emerald-900/10 rounded-2xl p-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-600">
+            <div class="dc-brand-slot flex items-center shrink-0"></div>
+            <p class="text-center sm:text-right leading-snug">
+                Devis réalisé avec un outil créé par <strong class="text-[#14532d]">WWW.DIGITAL-CASTEL.FR</strong> - L'artisan de votre visibilité numérique — Tous droits réservés.
+            </p>
+        </footer>
+    </main>
+
+    <!-- ==================== NAVIGATION BASSE MOBILE ==================== -->
+    <nav class="no-print fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-emerald-900/15 shadow-[0_-4px_14px_rgba(20,83,45,0.08)]">
+        <div class="bg-[#f5efe6] border-b border-[#e7dcc8] px-3 py-1">
+            <div class="max-w-3xl mx-auto flex items-center justify-center gap-2 text-[10px] text-[#5c482e] truncate">
+                <span class="dc-brand-slot-sm inline-flex items-center shrink-0"></span>
+                <span class="truncate">WWW.DIGITAL-CASTEL.FR — Tous droits réservés.</span>
+            </div>
+        </div>
+        <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
+            <button data-tab="client" onclick="switchTab('client')" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 transition">
+                <i data-lucide="user-check" class="w-5 h-5"></i>
+                <span class="text-[11px] font-bold">Client</span>
+            </button>
+            <button data-tab="zones" onclick="switchTab('zones')" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 transition">
+                <div class="relative">
+                    <i data-lucide="trees" class="w-5 h-5"></i>
+                    <span id="nav-badge-zones" class="absolute -top-1.5 -right-2.5 bg-[#15803d] text-white text-[9px] font-extrabold px-1.5 rounded-full hidden">0</span>
+                </div>
+                <span class="text-[11px] font-bold">Zones</span>
+            </button>
+            <button data-tab="prestations" onclick="switchTab('prestations')" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 transition">
+                <i data-lucide="tractor" class="w-5 h-5"></i>
+                <span class="text-[11px] font-bold">Prestations</span>
+            </button>
+            <button data-tab="devis" onclick="switchTab('devis')" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 transition">
+                <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                <span class="text-[11px] font-bold">Devis</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MODALE : AJOUTER UNE ZONE ==================== -->
+    <div id="modal-zone" class="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl animate-fade-in">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-extrabold text-lg text-[#14532d]">Ajouter une zone</h3>
+                <button onclick="closeModal('modal-zone')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="dc-modal-branding mb-3 p-2 rounded-xl bg-[#f5efe6] border border-[#e7dcc8] flex items-center justify-between gap-2"></div>
+
+            <div class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Zones prédéfinies rapides</label>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="setZonePreset('Jardin avant', 'sun')" class="text-xs bg-emerald-50 text-emerald-900 border border-emerald-200 px-2.5 py-1 rounded-full font-semibold">+ Jardin avant</button>
+                        <button type="button" onclick="setZonePreset('Terrasse', 'palmtree')" class="text-xs bg-emerald-50 text-emerald-900 border border-emerald-200 px-2.5 py-1 rounded-full font-semibold">+ Terrasse</button>
+                        <button type="button" onclick="setZonePreset('Allée', 'route')" class="text-xs bg-emerald-50 text-emerald-900 border border-emerald-200 px-2.5 py-1 rounded-full font-semibold">+ Allée</button>
+                        <button type="button" onclick="setZonePreset('Potager', 'carrot')" class="text-xs bg-emerald-50 text-emerald-900 border border-emerald-200 px-2.5 py-1 rounded-full font-semibold">+ Potager</button>
+                        <button type="button" onclick="setZonePreset('Haies', 'scissors')" class="text-xs bg-emerald-50 text-emerald-900 border border-emerald-200 px-2.5 py-1 rounded-full font-semibold">+ Haies</button>
+                        <button type="button" onclick="setZonePreset('Cour', 'fence')" class="text-xs bg-emerald-50 text-emerald-900 border border-emerald-200 px-2.5 py-1 rounded-full font-semibold">+ Cour</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nom de la zone</label>
+                    <input id="new-zone-name" type="text" placeholder="Ex: Verger, Massif entrée, Talus..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#15803d] outline-none text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Icône</label>
+                    <div id="zone-icon-picker" class="grid grid-cols-6 gap-2"></div>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="closeModal('modal-zone')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm">Annuler</button>
+                    <button onclick="confirmAddZone()" class="flex-1 py-2.5 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white font-bold text-sm">Ajouter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE : RÉINITIALISATION / NOUVEAU CHANTIER ==================== -->
+    <div id="modal-reset" class="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-fade-in">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="bg-red-100 text-red-600 p-2.5 rounded-full shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-extrabold text-lg text-slate-900">Nouveau chantier ?</h3>
+            </div>
+
+            <div class="mb-4 p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                <svg class="h-8 w-auto shrink-0" viewBox="0 0 180 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Digital Castel">
+                    <text x="2" y="25" fill="#1778DC" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="20" letter-spacing="0.5">DIGITAL</text>
+                    <text x="2" y="49" fill="#0A2E5C" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="20" letter-spacing="0.5">CASTEL</text>
+                    <g fill="#1B7EE3">
+                        <rect x="92" y="30" width="5" height="5"/>
+                        <rect x="99" y="35" width="5" height="5"/>
+                        <rect x="93" y="41" width="4" height="4"/>
+                    </g>
+                    <path d="M112 52 V24 H118 V17 H126 V24 H132 V17 H140 V24 H146 V17 H154 V24 H160 V52 H144 V39 C144 34 140 31 136 31 C132 31 128 34 128 39 V52 Z" fill="#1778DC"/>
+                    <g stroke="#0A2E5C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                        <path d="M160 30 H171 L176 25"/>
+                        <circle cx="177" cy="25" r="2" fill="#0A2E5C"/>
+                        <path d="M160 37 H175"/>
+                        <circle cx="176" cy="37" r="2" fill="#0A2E5C"/>
+                        <path d="M160 44 H170 L175 49"/>
+                        <circle cx="176" cy="49" r="2" fill="#0A2E5C"/>
+                    </g>
+                </svg>
+                <p class="text-[11px] text-slate-600 leading-snug">
+                    Devis réalisé avec un outil créé par <strong class="text-slate-900">WWW.DIGITAL-CASTEL.FR</strong> - L'artisan de votre visibilité numérique — Tous droits réservés.
+                </p>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                Toutes les saisies client, zones, prestations et modifications de devis actuelles seront effacées pour repartir à zéro.
+            </p>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="closeModal('modal-reset')" class="w-full py-3 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm transition">
+                    Annuler
+                </button>
+                <button type="button" onclick="confirmResetBlank()" class="w-full py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-sm transition">
+                    Réinitialiser
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST ==================== -->
+    <div id="toast" class="no-print fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#14532d] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl border border-emerald-500/40 flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-[#e7dcc8]"></i>
+        <span id="toast-msg">Enregistré</span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'vertdevis_state_v1';
+
+        // Catalogue paysager par zone
+        const ZONE_CATALOG = [
+            {
+                id: 'entretien',
+                title: 'Entretien & Nettoyage',
+                icon: 'scissors',
+                badgeClass: 'bg-emerald-100 text-[#14532d]',
+                items: [
+                    { id: 'tonte_pelouse', label: 'Tonte / pelouse', unit: 'm²', step: 10, price: 2.2, desc: 'Tonte pelouse / création engazonnement léger' },
+                    { id: 'taille_haies', label: 'Taille de haies', unit: 'ml', step: 5, price: 14, desc: 'Taille de haies & mise au propre' },
+                    { id: 'debroussaillage', label: 'Débroussaillage / nettoyage', unit: 'm²', step: 10, price: 4.5, desc: 'Débroussaillage & nettoyage de zone' },
+                ]
+            },
+            {
+                id: 'vegetaux',
+                title: 'Végétaux & Paillage',
+                icon: 'flower-2',
+                badgeClass: 'bg-[#f5efe6] text-[#7a5b32]',
+                items: [
+                    { id: 'plant_arbustes', label: 'Plantation arbustes / vivaces', unit: 'u', step: 1, price: 34, desc: 'Fourniture & plantation arbustes ou vivaces' },
+                    { id: 'arbre_sujet', label: 'Arbre / sujet', unit: 'u', step: 1, price: 165, desc: 'Fourniture, tuteurage & plantation arbre/sujet' },
+                    { id: 'paillage_ecorces', label: 'Paillage / écorces', unit: 'm²', step: 5, price: 19, desc: 'Fourniture & épandage paillage / écorces' },
+                ]
+            },
+            {
+                id: 'amenagement',
+                title: 'Aménagement & Éclairage',
+                icon: 'fence',
+                badgeClass: 'bg-stone-100 text-stone-700',
+                items: [
+                    { id: 'bordures_pavage', label: 'Bordures / pavage', unit: 'ml', step: 2, price: 48, desc: 'Pose bordures / pavage d’encadrement' },
+                    { id: 'eclairage_jardin', label: 'Éclairage jardin', unit: 'u', step: 1, price: 115, desc: 'Pose & raccordement borne/spot jardin TBTS' },
+                ]
+            }
+        ];
+
+        // Prestations globales (équivalent du tableau électrique)
+        const GLOBAL_PRESTATIONS = [
+            { id: 'evac_dechets', label: 'Évacuation déchets verts', unit: 'm³', step: 1, price: 55, desc: 'Chargement, transport & déchetterie déchets verts' },
+            { id: 'apport_terre', label: 'Apport terre végétale / compost', unit: 'm³', step: 1, price: 78, desc: 'Fourniture & épandage terre végétale / amendement' },
+            { id: 'arrosage_auto', label: 'Programmateur & réseau arrosage', unit: 'zones', step: 1, price: 340, desc: 'Programmateur, électrovannes & réseau arrosage' },
+            { id: 'geotextile_sol', label: 'Géotextile / préparation terrain', unit: 'm²', step: 10, price: 9.5, desc: 'Fourniture & pose géotextile + préparation sol' },
+            { id: 'forfait_deplacement', label: 'Forfait déplacement & préparation chantier', unit: 'u', step: 1, price: 120, desc: 'Déplacement, balisage & préparation chantier' },
+        ];
+
+        const ZONE_ICONS = ['sun', 'palmtree', 'route', 'carrot', 'scissors', 'fence', 'trees', 'sprout', 'flower-2', 'shovels', 'home', 'map-pin'];
+
+        function getBlankState() {
+            return {
+                activeTab: 'zones',
+                selectedZoneId: 'jardin_avant',
+                artisan: {
+                    company: 'Atelier Vert & Paysage',
+                    phone: '06 45 78 90 12',
+                    email: 'contact@atelier-vert-paysage.fr',
+                    siret: 'SIRET : 842 190 356 00018',
+                    assurance: 'RC Pro & Garantie décennale aménagements extérieurs'
+                },
+                client: {
+                    name: '',
+                    phone: '',
+                    address: '',
+                    city: '',
+                    surface: '',
+                    access: 'Accès brouette',
+                    soil: 'Terre argileuse',
+                    notes: ''
+                },
+                zones: [
+                    { id: 'jardin_avant', name: 'Jardin avant', icon: 'sun', counts: {}, note: '' },
+                    { id: 'terrasse', name: 'Terrasse', icon: 'palmtree', counts: {}, note: '' },
+                    { id: 'allee', name: 'Allée', icon: 'route', counts: {}, note: '' },
+                    { id: 'potager', name: 'Potager', icon: 'carrot', counts: {}, note: '' },
+                    { id: 'haies', name: 'Haies', icon: 'scissors', counts: {}, note: '' },
+                    { id: 'cour', name: 'Cour', icon: 'fence', counts: {}, note: '' },
+                ],
+                prestations: {},
+                logisticsNote: '',
+                devis: {
+                    tvaRate: 10,
+                    discountType: 'percent',
+                    discountValue: 0,
+                    overrides: {},
+                    customLines: [],
+                    validity: '30 jours',
+                    paymentTerms: 'Acompte 30% à la commande, solde à la fin des travaux.'
+                }
+            };
+        }
+
+        function getDemoState() {
+            const demo = getBlankState();
+            demo.client = {
+                name: 'Famille Martin',
+                phone: '06 71 22 39 10',
+                address: '8 Impasse des Chênes',
+                city: 'Châteaugiron',
+                surface: '420',
+                access: 'Accès mini-pelle',
+                soil: 'Limoneux drainant',
+                notes: 'Robinet extérieur fonctionnel côté pignon.'
+            };
+            demo.zones[0].counts = { tonte_pelouse: 120, plant_arbustes: 6, paillage_ecorces: 15, eclairage_jardin: 3 };
+            demo.zones[0].note = 'Légère pente vers le portail.';
+            demo.zones[1].counts = { bordures_pavage: 14, eclairage_jardin: 2 };
+            demo.zones[4].counts = { taille_haies: 35 };
+            demo.zones[4].note = 'Laurier palme à rabattre de 30 cm.';
+            demo.prestations = {
+                evac_dechets: 4,
+                apport_terre: 3,
+                arrosage_auto: 2,
+                geotextile_sol: 35,
+                forfait_deplacement: 1
+            };
+            demo.logisticsNote = 'Portail 2,80 m de large, stationnement remorque devant.';
+            return demo;
+        }
+
+        let state = loadState();
+        let selectedNewZoneIcon = 'trees';
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return getDemoState();
+                const parsed = JSON.parse(raw);
+                return {
+                    ...getBlankState(),
+                    ...parsed,
+                    artisan: { ...getBlankState().artisan, ...(parsed.artisan || {}) },
+                    client: { ...getBlankState().client, ...(parsed.client || {}) },
+                    devis: { ...getBlankState().devis, ...(parsed.devis || {}) }
+                };
+            } catch (e) {
+                return getDemoState();
+            }
+        }
+
+        function saveState(toastMsg = null) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                updateHeaderAndBadges();
+                if (toastMsg) showToast(toastMsg);
+            } catch (e) {
+                console.error('Erreur sauvegarde localStorage', e);
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+                toast.classList.remove('opacity-100');
+            }, 2200);
+        }
+
+        function formatEuro(val) {
+            const num = Number(val) || 0;
+            return num.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+        }
+
+        function buildDevisLines() {
+            const lines = [];
+            const catalogLookup = {};
+            ZONE_CATALOG.forEach(cat => cat.items.forEach(it => catalogLookup[it.id] = it));
+
+            const zoneAgg = {};
+            state.zones.forEach(zone => {
+                Object.entries(zone.counts || {}).forEach(([itemId, qty]) => {
+                    if (qty > 0 && catalogLookup[itemId]) {
+                        if (!zoneAgg[itemId]) {
+                            zoneAgg[itemId] = { item: catalogLookup[itemId], qty: 0, zoneNames: [] };
+                        }
+                        zoneAgg[itemId].qty += qty;
+                        zoneAgg[itemId].zoneNames.push(`${zone.name} (${qty} ${catalogLookup[itemId].unit})`);
+                    }
+                });
+            });
+
+            Object.entries(zoneAgg).forEach(([itemId, data]) => {
+                const lineId = `zone_${itemId}`;
+                const ov = state.devis.overrides[lineId] || {};
+                if (ov.deleted) return;
+                lines.push({
+                    id: lineId,
+                    source: 'Zones',
+                    desc: ov.desc !== undefined ? ov.desc : data.item.desc,
+                    detail: data.zoneNames.join(', '),
+                    unit: ov.unit !== undefined ? ov.unit : data.item.unit,
+                    qty: ov.qty !== undefined ? ov.qty : data.qty,
+                    unitPrice: ov.unitPrice !== undefined ? ov.unitPrice : data.item.price,
+                });
+            });
+
+            GLOBAL_PRESTATIONS.forEach(p => {
+                const qty = state.prestations[p.id] || 0;
+                if (qty > 0) {
+                    const lineId = `prest_${p.id}`;
+                    const ov = state.devis.overrides[lineId] || {};
+                    if (ov.deleted) return;
+                    lines.push({
+                        id: lineId,
+                        source: 'Prestations',
+                        desc: ov.desc !== undefined ? ov.desc : p.desc,
+                        detail: 'Forfait / logistique globale',
+                        unit: ov.unit !== undefined ? ov.unit : p.unit,
+                        qty: ov.qty !== undefined ? ov.qty : qty,
+                        unitPrice: ov.unitPrice !== undefined ? ov.unitPrice : p.price,
+                    });
+                }
+            });
+
+            (state.devis.customLines || []).forEach(cl => {
+                lines.push({
+                    id: cl.id,
+                    source: 'Libre',
+                    desc: cl.desc,
+                    detail: 'Ligne ajoutée manuellement',
+                    unit: cl.unit || 'u',
+                    qty: cl.qty,
+                    unitPrice: cl.unitPrice,
+                    isCustom: true
+                });
+            });
+
+            return lines;
+        }
+
+        function computeTotals() {
+            const lines = buildDevisLines();
+            const subTotalHT = lines.reduce((sum, l) => sum + (Number(l.qty) * Number(l.unitPrice)), 0);
+            const dVal = Number(state.devis.discountValue) || 0;
+            const discountHT = dVal > 0
+                ? (state.devis.discountType === 'percent' ? subTotalHT * (dVal / 100) : dVal)
+                : 0;
+            const totalHT = Math.max(0, subTotalHT - discountHT);
+            const tvaRate = Number(state.devis.tvaRate) || 0;
+            const tvaAmount = totalHT * (tvaRate / 100);
+            const totalTTC = totalHT + tvaAmount;
+            return { lines, subTotalHT, discountHT, totalHT, tvaRate, tvaAmount, totalTTC };
+        }
+
+        function updateHeaderAndBadges() {
+            const totals = computeTotals();
+            document.getElementById('header-total-ttc').textContent = formatEuro(totals.totalTTC);
+            document.getElementById('header-total-ht').textContent = formatEuro(totals.totalHT);
+            document.getElementById('header-tva-rate').textContent = totals.tvaRate;
+
+            const clientLabel = [state.client.name.trim(), state.client.city.trim()].filter(Boolean).join(' • ');
+            document.getElementById('header-client-name').textContent = clientLabel || 'Nouveau chantier';
+
+            const activeZones = state.zones.filter(z => Object.values(z.counts || {}).some(q => Number(q) > 0)).length;
+            const badge = document.getElementById('nav-badge-zones');
+            if (activeZones > 0) {
+                badge.textContent = activeZones;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function switchTab(tab) {
+            state.activeTab = tab;
+            saveState();
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function render() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === state.activeTab;
+                btn.classList.toggle('text-[#15803d]', isActive);
+                btn.classList.toggle('text-slate-500', !isActive);
+                btn.classList.toggle('bg-emerald-50/80', isActive);
+            });
+
+            const container = document.getElementById('tab-content');
+            if (state.activeTab === 'client') container.innerHTML = renderClientTab();
+            else if (state.activeTab === 'zones') container.innerHTML = renderZonesTab();
+            else if (state.activeTab === 'prestations') container.innerHTML = renderPrestationsTab();
+            else container.innerHTML = renderDevisTab();
+
+            hydrateBranding();
+            updateHeaderAndBadges();
+            lucide.createIcons();
+        }
+
+        function hydrateBranding() {
+            const tpl = document.getElementById('tpl-dc-logo');
+            if (!tpl) return;
+            const logoHtml = tpl.innerHTML;
+            document.querySelectorAll('.dc-brand-slot').forEach(el => { el.innerHTML = logoHtml; });
+            document.querySelectorAll('.dc-brand-slot-sm').forEach(el => { el.innerHTML = logoHtml.replace('h-7', 'h-4'); });
+            document.querySelectorAll('.dc-modal-branding').forEach(el => {
+                el.innerHTML = `
+                    <span class="shrink-0">${logoHtml.replace('h-7', 'h-5')}</span>
+                    <span class="text-[10px] text-slate-600 leading-tight text-right">Devis réalisé avec un outil créé par <strong>WWW.DIGITAL-CASTEL.FR</strong> - L'artisan de votre visibilité numérique — Tous droits réservés.</span>
+                `;
+            });
+        }
+
+        // ==================== ONGLET 1 : CLIENT ====================
+        function renderClientTab() {
+            const c = state.client;
+            const a = state.artisan;
+            const accessOptions = ['Accès brouette', 'Accès mini-pelle', 'Accès difficile / portage'];
+            const soilOptions = ['Terre argileuse', 'Limoneux drainant', 'Caillouteux / remblai', 'Sableux'];
+
+            return `
+                <div class="space-y-4">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-900/10 shadow-xs space-y-3.5">
+                        <div class="flex items-center gap-2.5">
+                            <div class="bg-[#14532d] text-[#e7dcc8] p-2 rounded-xl">
+                                <i data-lucide="map-pin" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-extrabold text-base text-[#14532d]">Client & Chantier</h2>
+                                <p class="text-xs text-slate-500">Coordonnées, accès et nature du terrain</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nom du client</label>
+                            <input type="text" value="${escapeHtml(c.name)}" oninput="updateClient('name', this.value)" placeholder="Ex: Famille Martin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#15803d] outline-none text-sm font-medium">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Téléphone</label>
+                                <input type="tel" value="${escapeHtml(c.phone)}" oninput="updateClient('phone', this.value)" placeholder="06 00 00 00 00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#15803d] outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Surface terrain (m²)</label>
+                                <input type="number" value="${escapeHtml(c.surface)}" oninput="updateClient('surface', this.value)" placeholder="Ex: 450" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#15803d] outline-none text-sm font-semibold">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Adresse</label>
+                                <input type="text" value="${escapeHtml(c.address)}" oninput="updateClient('address', this.value)" placeholder="Rue / Impasse" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#15803d] outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Commune</label>
+                                <input type="text" value="${escapeHtml(c.city)}" oninput="updateClient('city', this.value)" placeholder="Ex: Châteaugiron" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#15803d] outline-none text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Accès engins / brouette</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                ${accessOptions.map(opt => `
+                                    <button type="button" onclick="updateClientAndRender('access', '${opt}')" class="py-2 px-2 rounded-xl text-[11px] font-bold border transition ${c.access === opt ? 'bg-[#14532d] text-white border-[#14532d]' : 'bg-[#f4f7f5] text-slate-700 border-emerald-900/15'}">${opt}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Type de sol</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                ${soilOptions.map(opt => `
+                                    <button type="button" onclick="updateClientAndRender('soil', '${opt}')" class="py-2 px-2.5 rounded-xl text-xs font-semibold border transition ${c.soil === opt ? 'bg-[#f5efe6] text-[#5c482e] border-[#8c6d46]' : 'bg-slate-50 text-slate-600 border-slate-200'}">${opt}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Notes de chantier</label>
+                            <textarea rows="2" oninput="updateClient('notes', this.value)" placeholder="Point d'eau, portail, contraintes..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#15803d] outline-none text-sm">${escapeHtml(c.notes)}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-900/10 shadow-xs space-y-3">
+                        <h3 class="font-extrabold text-sm text-[#14532d] uppercase tracking-wide">Coordonnées Artisan Paysagiste</h3>
+                        <input type="text" value="${escapeHtml(a.company)}" oninput="updateArtisan('company', this.value)" placeholder="Nom / Entreprise" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="tel" value="${escapeHtml(a.phone)}" oninput="updateArtisan('phone', this.value)" placeholder="Téléphone" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            <input type="email" value="${escapeHtml(a.email)}" oninput="updateArtisan('email', this.value)" placeholder="Email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <input type="text" value="${escapeHtml(a.siret)}" oninput="updateArtisan('siret', this.value)" placeholder="SIRET" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        <input type="text" value="${escapeHtml(a.assurance)}" oninput="updateArtisan('assurance', this.value)" placeholder="Mention assurance / garantie" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+
+                    <button onclick="switchTab('zones')" class="w-full bg-[#15803d] hover:bg-[#166534] text-white font-bold py-3.5 rounded-2xl shadow-sm flex items-center justify-center gap-2 transition">
+                        <span>Passer au relevé par zones</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function updateClient(field, val) {
+            state.client[field] = val;
+            saveState();
+        }
+
+        function updateClientAndRender(field, val) {
+            state.client[field] = val;
+            saveState();
+            render();
+        }
+
+        function updateArtisan(field, val) {
+            state.artisan[field] = val;
+            saveState();
+        }
+
+        // ==================== ONGLET 2 : ZONES ====================
+        function getZoneSubtotal(zone) {
+            let total = 0;
+            ZONE_CATALOG.forEach(cat => {
+                cat.items.forEach(it => {
+                    total += (zone.counts[it.id] || 0) * it.price;
+                });
+            });
+            return total;
+        }
+
+        function renderZonesTab() {
+            const zone = state.zones.find(z => z.id === state.selectedZoneId) || state.zones[0];
+            if (zone && zone.id !== state.selectedZoneId) state.selectedZoneId = zone.id;
+            const zoneTotal = getZoneSubtotal(zone);
+
+            return `
+                <div class="space-y-3.5">
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                        ${state.zones.map(z => {
+                            const active = z.id === zone.id;
+                            const hasItems = Object.values(z.counts || {}).some(q => Number(q) > 0);
+                            return `
+                                <button onclick="selectZone('${z.id}')" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border transition ${active ? 'bg-[#14532d] text-white border-[#14532d] shadow-xs' : 'bg-white text-[#102a1d] border-emerald-900/15 hover:bg-emerald-50'}">
+                                    <i data-lucide="${z.icon}" class="w-3.5 h-3.5"></i>
+                                    <span>${escapeHtml(z.name)}</span>
+                                    ${hasItems ? `<span class="w-2 h-2 rounded-full ${active ? 'bg-[#e7dcc8]' : 'bg-[#15803d]'}"></span>` : ''}
+                                </button>
+                            `;
+                        }).join('')}
+                        <button onclick="openAddZoneModal()" class="shrink-0 flex items-center gap-1 px-3 py-2 rounded-full text-xs font-bold bg-[#f5efe6] text-[#5c482e] border border-[#e7dcc8] hover:bg-[#e7dcc8] transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Zone</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-3.5 border border-emerald-900/10 shadow-xs flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="bg-emerald-50 text-[#14532d] p-2 rounded-xl shrink-0">
+                                <i data-lucide="${zone.icon}" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="font-extrabold text-base text-[#14532d] truncate">${escapeHtml(zone.name)}</h2>
+                                <p class="text-xs text-slate-500">Sous-total zone : <strong class="text-[#102a1d]">${formatEuro(zoneTotal)} HT</strong></p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="duplicateZone('${zone.id}')" title="Dupliquer" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                            </button>
+                            ${state.zones.length > 1 ? `
+                            <button onclick="deleteZone('${zone.id}')" title="Supprimer" class="p-2 rounded-xl text-slate-400 hover:bg-red-50 hover:text-red-600">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl px-3.5 py-2.5 border border-emerald-900/10 flex items-center gap-2">
+                        <i data-lucide="notebook-pen" class="w-4 h-4 text-[#8c6d46] shrink-0"></i>
+                        <input type="text" value="${escapeHtml(zone.note || '')}" oninput="updateZoneNote('${zone.id}', this.value)" placeholder="Note zone (accès, pente, obstacles, arrosage existant...)" class="w-full text-xs bg-transparent outline-none text-slate-700">
+                    </div>
+
+                    ${ZONE_CATALOG.map(cat => `
+                        <div class="bg-white rounded-2xl border border-emerald-900/10 shadow-xs overflow-hidden">
+                            <div class="px-4 py-2.5 bg-[#f4f7f5] border-b border-emerald-900/10 flex items-center gap-2">
+                                <span class="p-1.5 rounded-lg ${cat.badgeClass}">
+                                    <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                                </span>
+                                <h3 class="font-bold text-sm text-[#14532d]">${cat.title}</h3>
+                            </div>
+                            <div class="divide-y divide-slate-100">
+                                ${cat.items.map(it => {
+                                    const qty = zone.counts[it.id] || 0;
+                                    return `
+                                        <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 ${qty > 0 ? 'bg-emerald-50/50' : ''}">
+                                            <div class="min-w-0 flex-1">
+                                                <div class="font-semibold text-sm text-[#102a1d] leading-tight">${it.label}</div>
+                                                <div class="text-[11px] text-slate-500 mt-0.5">${it.price} € HT / ${it.unit} • pas ${it.step} ${it.unit}</div>
+                                            </div>
+                                            <div class="flex items-center gap-2 shrink-0">
+                                                <button onclick="changeZoneItem('${zone.id}', '${it.id}', -${it.step})" class="btn-touch w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#102a1d] flex items-center justify-center border border-slate-200">
+                                                    <i data-lucide="minus" class="w-4 h-4"></i>
+                                                </button>
+                                                <span class="min-w-[44px] text-center font-extrabold text-sm ${qty > 0 ? 'text-[#15803d]' : 'text-slate-400'}">${qty} <span class="text-[10px] font-semibold">${it.unit}</span></span>
+                                                <button onclick="changeZoneItem('${zone.id}', '${it.id}', ${it.step})" class="btn-touch w-10 h-10 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white flex items-center justify-center shadow-xs">
+                                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function selectZone(zoneId) {
+            state.selectedZoneId = zoneId;
+            saveState();
+            render();
+        }
+
+        function changeZoneItem(zoneId, itemId, delta) {
+            const zone = state.zones.find(z => z.id === zoneId);
+            if (!zone) return;
+            const current = Number(zone.counts[itemId]) || 0;
+            const next = Math.max(0, Number((current + delta).toFixed(2)));
+            if (next === 0) delete zone.counts[itemId];
+            else zone.counts[itemId] = next;
+            saveState();
+            render();
+        }
+
+        function updateZoneNote(zoneId, val) {
+            const zone = state.zones.find(z => z.id === zoneId);
+            if (zone) {
+                zone.note = val;
+                saveState();
+            }
+        }
+
+        function openAddZoneModal() {
+            document.getElementById('new-zone-name').value = '';
+            selectedNewZoneIcon = 'trees';
+            renderZoneIconPicker();
+            openModal('modal-zone');
+        }
+
+        function setZonePreset(name, icon) {
+            document.getElementById('new-zone-name').value = name;
+            selectedNewZoneIcon = icon;
+            renderZoneIconPicker();
+        }
+
+        function renderZoneIconPicker() {
+            const picker = document.getElementById('zone-icon-picker');
+            picker.innerHTML = ZONE_ICONS.map(icon => `
+                <button type="button" onclick="selectZoneIcon('${icon}')" class="p-2.5 rounded-xl border flex items-center justify-center transition ${selectedNewZoneIcon === icon ? 'bg-[#14532d] text-white border-[#14532d]' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                    <i data-lucide="${icon}" class="w-4 h-4"></i>
+                </button>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function selectZoneIcon(icon) {
+            selectedNewZoneIcon = icon;
+            renderZoneIconPicker();
+        }
+
+        function confirmAddZone() {
+            const name = document.getElementById('new-zone-name').value.trim();
+            if (!name) {
+                showToast('Indiquez un nom de zone');
+                return;
+            }
+            const id = 'zone_' + Date.now();
+            state.zones.push({ id, name, icon: selectedNewZoneIcon, counts: {}, note: '' });
+            state.selectedZoneId = id;
+            closeModal('modal-zone');
+            saveState('Zone ajoutée');
+            render();
+        }
+
+        function duplicateZone(zoneId) {
+            const orig = state.zones.find(z => z.id === zoneId);
+            if (!orig) return;
+            const id = 'zone_' + Date.now();
+            state.zones.push({ id, name: orig.name + ' (copie)', icon: orig.icon, counts: { ...orig.counts }, note: orig.note });
+            state.selectedZoneId = id;
+            saveState('Zone dupliquée');
+            render();
+        }
+
+        function deleteZone(zoneId) {
+            if (state.zones.length <= 1) return;
+            state.zones = state.zones.filter(z => z.id !== zoneId);
+            state.selectedZoneId = state.zones[0].id;
+            saveState('Zone supprimée');
+            render();
+        }
+
+        // ==================== ONGLET 3 : PRESTATIONS GLOBALES ====================
+        function renderPrestationsTab() {
+            let prestTotal = 0;
+            GLOBAL_PRESTATIONS.forEach(p => { prestTotal += (state.prestations[p.id] || 0) * p.price; });
+
+            const wasteVol = Number(state.prestations.evac_dechets) || 0;
+            const soilVol = Number(state.prestations.apport_terre) || 0;
+            const logisticsAlert = (wasteVol + soilVol) >= 8 || state.client.access === 'Accès difficile / portage';
+
+            return `
+                <div class="space-y-4">
+                    <div class="bg-[#14532d] text-white rounded-2xl p-4 shadow-sm flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-[#e7dcc8] text-[#14532d] p-2 rounded-xl">
+                                <i data-lucide="tractor" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-extrabold text-base">Prestations & Logistique</h2>
+                                <p class="text-xs text-emerald-100">Évacuation, terre, arrosage & accès</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[10px] uppercase text-emerald-200">Sous-total HT</div>
+                            <div class="font-extrabold text-[#f5efe6] text-base">${formatEuro(prestTotal)}</div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl p-3.5 border flex items-start gap-2.5 ${logisticsAlert ? 'bg-[#f5efe6] border-[#8c6d46] text-[#5c482e]' : 'bg-emerald-50 border-emerald-200 text-[#14532d]'}">
+                        <i data-lucide="${logisticsAlert ? 'alert-triangle' : 'check-circle'}" class="w-5 h-5 shrink-0 mt-0.5"></i>
+                        <div class="text-xs leading-snug">
+                            <strong class="font-bold">Faisabilité / Logistique :</strong>
+                            ${state.client.access || 'Accès non précisé'} • Volume mouvements terre/déchets : <strong>${(wasteVol + soilVol).toFixed(1)} m³</strong>.
+                            ${logisticsAlert ? 'Prévoir rotations benne/remorque ou engin compact adapté.' : 'Configuration standard fluide.'}
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-emerald-900/10 shadow-xs divide-y divide-slate-100 overflow-hidden">
+                        ${GLOBAL_PRESTATIONS.map(p => {
+                            const qty = state.prestations[p.id] || 0;
+                            return `
+                                <div class="px-3.5 py-3 flex items-center justify-between gap-2 ${qty > 0 ? 'bg-emerald-50/40' : ''}">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="font-semibold text-sm text-[#102a1d] leading-snug">${p.label}</div>
+                                        <div class="text-[11px] text-slate-500 mt-0.5">${p.price} € HT / ${p.unit}</div>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <button onclick="changePrestation('${p.id}', -${p.step})" class="btn-touch w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#102a1d] flex items-center justify-center border border-slate-200">
+                                            <i data-lucide="minus" class="w-4 h-4"></i>
+                                        </button>
+                                        <span class="min-w-[48px] text-center font-extrabold text-sm ${qty > 0 ? 'text-[#15803d]' : 'text-slate-400'}">${qty} <span class="text-[10px] font-semibold">${p.unit}</span></span>
+                                        <button onclick="changePrestation('${p.id}', ${p.step})" class="btn-touch w-10 h-10 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white flex items-center justify-center shadow-xs">
+                                            <i data-lucide="plus" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-3.5 border border-emerald-900/10">
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Observations logistiques</label>
+                        <textarea rows="2" oninput="updateLogisticsNote(this.value)" placeholder="Ex: Benne à poser côté rue, prévoir rallonge tuyau..." class="w-full text-xs border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#15803d]">${escapeHtml(state.logisticsNote || '')}</textarea>
+                    </div>
+
+                    <button onclick="switchTab('devis')" class="w-full bg-[#15803d] hover:bg-[#166534] text-white font-bold py-3.5 rounded-2xl shadow-sm flex items-center justify-center gap-2 transition">
+                        <span>Ouvrir le devis modifiable</span>
+                        <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function changePrestation(id, delta) {
+            const current = Number(state.prestations[id]) || 0;
+            const next = Math.max(0, Number((current + delta).toFixed(2)));
+            if (next === 0) delete state.prestations[id];
+            else state.prestations[id] = next;
+            saveState();
+            render();
+        }
+
+        function updateLogisticsNote(val) {
+            state.logisticsNote = val;
+            saveState();
+        }
+
+        // ==================== ONGLET 4 : DEVIS ====================
+        function renderDevisTab() {
+            const totals = computeTotals();
+            const d = state.devis;
+            const c = state.client;
+            const a = state.artisan;
+
+            return `
+                <div class="space-y-4">
+                    <div class="print-only border-b-2 border-[#14532d] pb-4 mb-4">
+                        <div class="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-200">
+                            <div class="dc-brand-slot flex items-center"></div>
+                            <p class="text-[10px] text-slate-600 text-right">
+                                Devis réalisé avec un outil créé par <strong>WWW.DIGITAL-CASTEL.FR</strong> - L'artisan de votre visibilité numérique — Tous droits réservés.
+                            </p>
+                        </div>
+                        <div class="flex justify-between items-start gap-4">
+                            <div>
+                                <h1 class="text-xl font-extrabold text-[#14532d]">${escapeHtml(a.company)}</h1>
+                                <p class="text-xs text-slate-600">${escapeHtml(a.phone)} • ${escapeHtml(a.email)}</p>
+                                <p class="text-xs text-slate-500">${escapeHtml(a.siret)}</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(a.assurance)}</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-lg font-extrabold text-[#14532d]">DEVIS PAYSAGISTE</div>
+                                <p class="text-xs text-slate-600">Surface : ${escapeHtml(c.surface || '-')} m²</p>
+                                <p class="text-xs text-slate-600">Sol : ${escapeHtml(c.soil || '-')}</p>
+                            </div>
+                        </div>
+                        <div class="mt-3 p-3 bg-[#f5efe6] rounded-lg">
+                            <p class="text-xs font-bold uppercase text-[#5c482e]">Client & Chantier</p>
+                            <p class="font-bold text-sm">${escapeHtml(c.name || 'Client')}</p>
+                            <p class="text-xs">${escapeHtml([c.address, c.city].filter(Boolean).join(', '))} • ${escapeHtml(c.phone || '')}</p>
+                        </div>
+                    </div>
+
+                    <div class="no-print grid grid-cols-2 sm:grid-cols-5 gap-2">
+                        <button onclick="openCustomLineModal()" class="bg-[#15803d] hover:bg-[#166534] text-white font-bold py-2.5 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Ligne libre</span>
+                    <div class="no-print grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <button id="btn-copy-summary" onclick="copyQuoteSummary()" class="bg-[#15803d] hover:bg-[#166534] text-white font-bold py-2.5 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                            <span id="btn-copy-summary-label">Copier le résumé</span>
+                        </button>
+                        <button onclick="copyQuoteSummary()" class="bg-[#14532d] hover:bg-[#0f3d21] text-white font-semibold py-2.5 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                            <i data-lucide="share-2" class="w-4 h-4 text-[#e7dcc8]"></i>
+                            <span>SMS/WA</span>
+                        </button>
+                        <button onclick="window.print()" class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold py-2.5 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            <span>PDF</span>
+                        </button>
+                        <button onclick="openModal('modal-reset')" class="bg-white hover:bg-red-50 text-red-600 border border-red-200 font-semibold py-2.5 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                            <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                            <span>Nouveau</span>
+                        </button>
+                    </div>
+
+                    <div class="print-card bg-white rounded-2xl border border-emerald-900/10 shadow-xs overflow-hidden">
+                        <div class="px-4 py-3 bg-[#f4f7f5] border-b border-emerald-900/10 flex items-center justify-between">
+                            <h2 class="font-bold text-sm text-[#14532d]">Détail du devis (${totals.lines.length} lignes)</h2>
+                            <span class="no-print text-[11px] text-slate-500">Édition directe</span>
+                        </div>
+
+                        ${totals.lines.length === 0 ? `
+                            <div class="p-8 text-center">
+                                <p class="text-sm font-semibold text-slate-700 mb-3">Aucune prestation saisie pour le moment.</p>
+                                <button onclick="switchTab('zones')" class="bg-[#15803d] text-white px-4 py-2 rounded-xl text-xs font-bold">Relever les zones</button>
+                            </div>
+                        ` : `
+                            <div class="divide-y divide-slate-100">
+                                ${totals.lines.map(line => `
+                                    <div class="p-3 sm:p-3.5 hover:bg-emerald-50/30 transition">
+                                        <div class="flex items-start justify-between gap-2 mb-2">
+                                            <div class="flex-1 min-w-0">
+                                                <input type="text" value="${escapeHtml(line.desc)}" onchange="editLine('${line.id}', 'desc', this.value, ${!!line.isCustom})" class="w-full font-semibold text-sm text-[#102a1d] bg-transparent border-b border-transparent focus:border-[#15803d] outline-none">
+                                                <div class="text-[10px] text-slate-500 mt-0.5 truncate">${escapeHtml(line.detail)}</div>
+                                            </div>
+                                            <button onclick="deleteLine('${line.id}', ${!!line.isCustom})" class="no-print p-1 text-slate-300 hover:text-red-500">
+                                                <i data-lucide="x" class="w-4 h-4"></i>
+                                            </button>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2 text-xs">
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                <div class="flex items-center bg-[#f4f7f5] rounded-lg px-2 py-1">
+                                                    <span class="text-slate-500 mr-1">Qté</span>
+                                                    <input type="number" step="0.5" min="0" value="${line.qty}" onchange="editLine('${line.id}', 'qty', this.value, ${!!line.isCustom})" class="w-12 bg-transparent font-bold text-[#102a1d] outline-none text-center">
+                                                </div>
+                                                <div class="flex items-center bg-[#f4f7f5] rounded-lg px-2 py-1">
+                                                    <span class="text-slate-500 mr-1">Unité</span>
+                                                    <input type="text" value="${escapeHtml(line.unit)}" onchange="editLine('${line.id}', 'unit', this.value, ${!!line.isCustom})" class="w-11 bg-transparent font-semibold text-[#102a1d] outline-none text-center">
+                                                </div>
+                                                <div class="flex items-center bg-[#f4f7f5] rounded-lg px-2 py-1">
+                                                    <span class="text-slate-500 mr-1">PU</span>
+                                                    <input type="number" step="1" min="0" value="${line.unitPrice}" onchange="editLine('${line.id}', 'unitPrice', this.value, ${!!line.isCustom})" class="w-14 bg-transparent font-bold text-[#102a1d] outline-none text-right">
+                                                    <span class="text-slate-500 ml-0.5">€</span>
+                                                </div>
+                                            </div>
+                                            <div class="font-extrabold text-sm text-[#14532d]">${formatEuro(line.qty * line.unitPrice)}</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+
+                    <div class="print-card bg-white rounded-2xl border border-emerald-900/10 p-4 shadow-xs space-y-4">
+                        <div class="no-print grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b border-slate-100">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1.5">Taux de TVA</label>
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    ${[10, 20, 5.5].map(rate => `
+                                        <button type="button" onclick="setTva(${rate})" class="py-1.5 rounded-lg text-xs font-bold border transition ${Number(d.tvaRate) === rate ? 'bg-[#14532d] text-white border-[#14532d]' : 'bg-[#f4f7f5] text-slate-700 border-slate-200'}">${rate}%</button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1.5">Remise</label>
+                                <div class="flex gap-1.5">
+                                    <input type="number" min="0" step="1" value="${d.discountValue}" oninput="setDiscountValue(this.value)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold outline-none focus:border-[#15803d]">
+                                    <button type="button" onclick="toggleDiscountType()" class="px-3 py-1.5 rounded-lg bg-[#f5efe6] border border-[#e7dcc8] text-xs font-bold text-[#5c482e]">${d.discountType === 'percent' ? '%' : '€'}</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5 text-sm">
+                            <div class="flex justify-between text-slate-600">
+                                <span>Sous-total HT</span>
+                                <span class="font-semibold">${formatEuro(totals.subTotalHT)}</span>
+                            </div>
+                            ${totals.discountHT > 0 ? `
+                            <div class="flex justify-between text-[#15803d]">
+                                <span>Remise (${d.discountType === 'percent' ? d.discountValue + '%' : formatEuro(d.discountValue)})</span>
+                                <span class="font-semibold">- ${formatEuro(totals.discountHT)}</span>
+                            </div>
+                            ` : ''}
+                            <div class="flex justify-between font-semibold text-slate-800">
+                                <span>Total HT Net</span>
+                                <span>${formatEuro(totals.totalHT)}</span>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span>TVA (${totals.tvaRate}%)</span>
+                                <span class="font-semibold">${formatEuro(totals.tvaAmount)}</span>
+                            </div>
+                            <div class="flex justify-between items-center pt-2.5 mt-2 border-t-2 border-[#14532d]">
+                                <span class="font-extrabold text-base text-[#14532d]">TOTAL TTC</span>
+                                <span class="font-extrabold text-xl text-[#15803d]">${formatEuro(totals.totalTTC)}</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
+                            <p><strong>Validité :</strong> ${d.validity} • <strong>Règlement :</strong> ${d.paymentTerms}</p>
+                            <p class="print-only text-[10px] text-slate-700 font-medium">
+                                Devis réalisé avec un outil créé par WWW.DIGITAL-CASTEL.FR - L'artisan de votre visibilité numérique — Tous droits réservés.
+                            </p>
+                        </div>
+
+                        <div class="print-only pt-6 grid grid-cols-2 gap-8">
+                            <div class="border border-slate-300 rounded-lg p-3 h-20">
+                                <p class="text-[10px] font-bold uppercase text-slate-500">Bon pour accord - Client</p>
+                            </div>
+                            <div class="border border-slate-300 rounded-lg p-3 h-20">
+                                <p class="text-[10px] font-bold uppercase text-slate-500">Signature Paysagiste</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function editLine(lineId, field, value, isCustom) {
+            const parsed = (field === 'qty' || field === 'unitPrice') ? Math.max(0, parseFloat(value) || 0) : value;
+            if (isCustom) {
+                const cl = state.devis.customLines.find(c => c.id === lineId);
+                if (cl) cl[field] = parsed;
+            } else {
+                if (!state.devis.overrides[lineId]) state.devis.overrides[lineId] = {};
+                state.devis.overrides[lineId][field] = parsed;
+            }
+            saveState();
+            render();
+        }
+
+        function deleteLine(lineId, isCustom) {
+            if (isCustom) {
+                state.devis.customLines = state.devis.customLines.filter(c => c.id !== lineId);
+            } else {
+                if (!state.devis.overrides[lineId]) state.devis.overrides[lineId] = {};
+                state.devis.overrides[lineId].deleted = true;
+            }
+            saveState('Ligne supprimée');
+            render();
+        }
+
+        function setTva(rate) {
+            state.devis.tvaRate = rate;
+            saveState();
+            render();
+        }
+
+        function setDiscountValue(val) {
+            state.devis.discountValue = Math.max(0, parseFloat(val) || 0);
+            saveState();
+            render();
+        }
+
+        function toggleDiscountType() {
+            state.devis.discountType = state.devis.discountType === 'percent' ? 'amount' : 'percent';
+            saveState();
+            render();
+        }
+
+        function buildSmsSummary() {
+            const totals = computeTotals();
+            const c = state.client;
+            const d = state.devis;
+            const catalogLookup = {};
+            ZONE_CATALOG.forEach(cat => cat.items.forEach(it => catalogLookup[it.id] = it));
+
+            let text = `🌿 VERTDEVIS - ${state.artisan.company}\n`;
+            if (c.name) text += `Client : ${c.name}\n`;
+            if (c.address || c.city) text += `Adresse : ${[c.address, c.city].filter(Boolean).join(', ')}\n`;
+            if (c.surface) text += `Surface : ${c.surface} m²`;
+            if (c.access) text += `${c.surface ? ' • ' : 'Accès : '}${c.access}`;
+            if (c.surface || c.access) text += `\n`;
+
+            const activeZones = state.zones.filter(z => Object.values(z.counts || {}).some(q => Number(q) > 0));
+            if (activeZones.length > 0) {
+                text += `\n--- ZONES ---\n`;
+                activeZones.forEach(z => {
+                    const parts = Object.entries(z.counts || {})
+                        .filter(([, q]) => Number(q) > 0)
+                        .map(([itemId, q]) => {
+                            const meta = catalogLookup[itemId];
+                            return `${meta ? meta.label : itemId} (${q} ${meta ? meta.unit : 'u'})`;
+                        });
+                    text += `• ${z.name} : ${parts.join(', ')}\n`;
+                });
+            }
+
+            const activePrest = GLOBAL_PRESTATIONS.filter(p => (Number(state.prestations[p.id]) || 0) > 0);
+            if (activePrest.length > 0) {
+                text += `\n--- PRESTATIONS ---\n`;
+                activePrest.forEach(p => {
+                    const q = Number(state.prestations[p.id]) || 0;
+                    text += `• ${p.label} : ${q} ${p.unit}\n`;
+                });
+            }
+
+            text += `\n--- DEVIS ---\n`;
+            totals.lines.forEach(l => {
+                text += `• ${l.qty} ${l.unit} — ${l.desc} : ${formatEuro(l.qty * l.unitPrice)} HT\n`;
+            });
+
+            text += `\nSous-total HT : ${formatEuro(totals.subTotalHT)}\n`;
+            if (totals.discountHT > 0) {
+                const discLabel = d.discountType === 'percent' ? `${d.discountValue}%` : formatEuro(d.discountValue);
+                text += `Remise (${discLabel}) : -${formatEuro(totals.discountHT)}\n`;
+            }
+            text += `Total HT : ${formatEuro(totals.totalHT)}\n`;
+            text += `TVA (${totals.tvaRate}%) : ${formatEuro(totals.tvaAmount)}\n`;
+            text += `TOTAL TTC ESTIMÉ : ${formatEuro(totals.totalTTC)}\n`;
+            if (state.artisan.phone) text += `Contact : ${state.artisan.phone}\n`;
+            text += `Devis réalisé avec un outil créé par WWW.DIGITAL-CASTEL.FR - L'artisan de votre visibilité numérique — Tous droits réservés.`;
+            return text;
+        }
+
+        function setCopyButtonFeedback() {
+            const btn = document.getElementById('btn-copy-summary');
+            const label = document.getElementById('btn-copy-summary-label');
+            if (!btn || !label) return;
+            const prevText = label.textContent;
+            label.textContent = 'Résumé copié !';
+            btn.classList.remove('bg-[#15803d]', 'hover:bg-[#166534]');
+            btn.classList.add('bg-[#14532d]', 'ring-2', 'ring-[#e7dcc8]');
+            clearTimeout(window._copyBtnTimer);
+            window._copyBtnTimer = setTimeout(() => {
+                label.textContent = prevText;
+                btn.classList.remove('bg-[#14532d]', 'ring-2', 'ring-[#e7dcc8]');
+                btn.classList.add('bg-[#15803d]', 'hover:bg-[#166534]');
+            }, 2200);
+        }
+
+        function copyQuoteSummary() {
+            const text = buildSmsSummary();
+            const fallbackCopy = () => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    const ok = document.execCommand('copy');
+                    if (ok) {
+                        setCopyButtonFeedback();
+                        showToast('Résumé copié !');
+                    } else {
+                        showToast('Copie impossible');
+                    }
+                } catch (e) {
+                    showToast('Copie impossible');
+                }
+                document.body.removeChild(ta);
+            };
+
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                navigator.clipboard.writeText(text).then(() => {
+                    setCopyButtonFeedback();
+                    showToast('Résumé copié !');
+                }).catch(() => fallbackCopy());
+            } else {
+                fallbackCopy();
+            }
+        }
+
+        function fillCustomPreset(desc, unit, qty, price) {
+            document.getElementById('custom-line-desc').value = desc;
+            document.getElementById('custom-line-unit').value = unit;
+            document.getElementById('custom-line-qty').value = qty;
+            document.getElementById('custom-line-price').value = price;
+        }
+
+        function confirmAddCustomLine() {
+            const desc = document.getElementById('custom-line-desc').value.trim();
+            const unit = document.getElementById('custom-line-unit').value.trim() || 'u';
+            const qty = parseFloat(document.getElementById('custom-line-qty').value) || 1;
+            const unitPrice = parseFloat(document.getElementById('custom-line-price').value) || 0;
+            if (!desc) {
+                showToast('Indiquez une désignation');
+                return;
+            }
+            state.devis.customLines.push({ id: 'custom_' + Date.now(), desc, unit, qty, unitPrice });
+            closeModal('modal-custom-line');
+            saveState('Ligne ajoutée');
+            render();
+        }
+
+        function copyQuoteSummary() {
+            const totals = computeTotals();
+            const c = state.client;
+            let text = `🌿 VERTDEVIS - ${state.artisan.company}\n`;
+            if (c.name) text += `Client : ${c.name}\n`;
+            if (c.city || c.surface) text += `Chantier : ${[c.city, c.surface ? c.surface + ' m²' : ''].filter(Boolean).join(' • ')}\n`;
+            text += `\n--- DÉTAIL ---\n`;
+            totals.lines.forEach(l => {
+                text += `• ${l.qty} ${l.unit} — ${l.desc} : ${formatEuro(l.qty * l.unitPrice)} HT\n`;
+            });
+            text += `\nTotal HT : ${formatEuro(totals.totalHT)}\n`;
+            text += `TVA (${totals.tvaRate}%) : ${formatEuro(totals.tvaAmount)}\n`;
+            text += `TOTAL TTC ESTIMÉ : ${formatEuro(totals.totalTTC)}\n`;
+            text += `Contact : ${state.artisan.phone}\n`;
+            text += `Devis réalisé avec un outil créé par WWW.DIGITAL-CASTEL.FR - L'artisan de votre visibilité numérique — Tous droits réservés.`;
+
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Résumé copié pour SMS / WhatsApp');
+            } catch (e) {
+                showToast('Copie impossible');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function loadDemoState() {
+            state = getDemoState();
+            closeModal('modal-reset');
+            saveState('Exemple de démonstration chargé');
+            render();
+        }
+
+        function confirmResetBlank() {
+            state = getBlankState();
+            closeModal('modal-reset');
+            saveState('Nouveau chantier prêt');
+            render();
+        }
+
+        function escapeHtml(str) {
+            if (str === undefined || str === null) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            hydrateBranding();
+            render();
+        });
+    </script>
+</body>
+</html>
