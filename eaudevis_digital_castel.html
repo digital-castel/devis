@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>EauDevis - Relevé & Devis Plombier</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              850: '#152033',
+              900: '#0F172A',
+            },
+            sky: {
+              500: '#0EA5E9',
+              600: '#0284C7',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html, body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .btn-touch:active {
+      transform: scale(0.93);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+
+    @media print {
+      body {
+        background-color: white !important;
+        color: black !important;
+        font-size: 12px;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-flex {
+        display: flex !important;
+      }
+      #app-main {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      .print-card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      input, textarea, select {
+        border: none !important;
+        background: transparent !important;
+        -webkit-appearance: none;
+        appearance: none;
+        padding: 0 !important;
+        resize: none;
+      }
+    }
+    .print-only {
+      display: none;
+    }
+    .print-flex {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- ==================== LOGO SVG RÉUTILISABLE (DIGITAL CASTEL) ==================== -->
+  <template id="tpl-dc-logo">
+    <span class="inline-flex items-center gap-2 select-none" aria-label="DIGITAL CASTEL">
+      <svg class="h-7 w-auto shrink-0" viewBox="0 0 360 110" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo DIGITAL CASTEL">
+        <defs>
+          <linearGradient id="dcBlueGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2589E8"/>
+            <stop offset="100%" stop-color="#0B3B75"/>
+          </linearGradient>
+          <linearGradient id="dcTowerLeft" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1E82E5"/>
+            <stop offset="100%" stop-color="#0C4A94"/>
+          </linearGradient>
+        </defs>
+        <text x="4" y="52" fill="#1778DC" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="38" letter-spacing="1">DIGITAL</text>
+        <text x="4" y="94" fill="#0A2E5C" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="38" letter-spacing="1">CASTEL</text>
+        <g fill="#1B7EE3">
+          <rect x="176" y="56" width="9" height="9"/>
+          <rect x="188" y="65" width="9" height="9"/>
+          <rect x="178" y="75" width="8" height="8"/>
+          <rect x="199" y="58" width="6" height="6"/>
+          <rect x="201" y="76" width="5" height="5"/>
+        </g>
+        <path d="M214 96 L214 44 L224 44 L224 30 L238 30 L238 44 L249 44 L249 30 L263 30 L263 44 L274 44 L274 30 L288 30 L288 44 L298 44 L298 96 L271 96 L271 72 C271 61 264 55 256 55 C248 55 241 61 241 72 L241 96 Z" fill="url(#dcTowerLeft)"/>
+        <path d="M256 26 L256 96 L298 96 L298 44 L288 44 L288 30 L274 30 L274 44 L263 44 L263 30 Z" fill="#092B59" opacity="0.72"/>
+        <g stroke="#0A2E5C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path d="M298 54 H322 L331 45 H342"/>
+          <circle cx="345" cy="45" r="3.5" fill="#0A2E5C"/>
+          <path d="M298 67 H334"/>
+          <circle cx="338" cy="67" r="3.5" fill="#0A2E5C"/>
+          <path d="M298 80 H318 L328 90 H340"/>
+          <circle cx="343" cy="90" r="3.5" fill="#0A2E5C"/>
+        </g>
+      </svg>
+    </span>
+  </template>
+
+  <!-- ==================== HEADER FIXE ==================== -->
+  <header class="no-print sticky top-0 z-30 bg-slate-900 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="bg-sky-500 text-slate-950 p-1.5 rounded-lg shadow-sm shrink-0">
+          <i data-lucide="droplets" class="w-5 h-5 fill-slate-950"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-bold text-sm leading-tight tracking-tight">Eau<span class="text-sky-400">Devis</span></h1>
+          <p id="header-client-name" class="text-[11px] text-slate-300 truncate max-w-[120px] sm:max-w-[180px]">Nouveau client</p>
+        </div>
+      </div>
+
+      <div class="dc-brand-slot hidden sm:flex items-center bg-white rounded-xl px-2.5 py-1 shadow-xs shrink-0"></div>
+
+      <div onclick="switchTab('devis')" class="cursor-pointer bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl px-3 py-1.5 text-right transition shrink-0">
+        <div class="flex items-center justify-end gap-1.5">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Est. TTC</span>
+          <span id="header-total-ttc" class="text-sm sm:text-base font-extrabold text-sky-400">0,00 €</span>
+        </div>
+        <div class="text-[10px] text-slate-400 leading-none mt-0.5">
+          HT : <span id="header-total-ht">0,00 €</span> • TVA <span id="header-tva-rate">10</span>%
+        </div>
+      </div>
+    </div>
+    <div class="bg-slate-950/95 border-t border-slate-800 px-3 py-1">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-2 text-[10px] text-slate-300">
+        <div class="dc-brand-slot sm:hidden flex items-center bg-white rounded-md px-1.5 py-0.5 shrink-0"></div>
+        <p class="truncate">Devis réalisé avec un outil créé par <strong>WWW.DIGITAL-CASTEL.FR</strong> - L'artisan de votre visibilité numérique — Tous droits réservés.</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENU PRINCIPAL ==================== -->
+  <main id="app-main" class="flex-1 w-full max-w-3xl mx-auto px-3 sm:px-4 pt-3 pb-36">
+    <div id="tab-content" class="animate-fade-in"></div>
+
+    <footer class="mt-6 bg-white border border-slate-200 rounded-2xl p-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-600">
+      <div class="dc-brand-slot flex items-center shrink-0"></div>
+      <p class="text-center sm:text-right leading-snug">
+        Devis réalisé avec un outil créé par <strong class="text-slate-900">WWW.DIGITAL-CASTEL.FR</strong> - L'artisan de votre visibilité numérique — Tous droits réservés.
+      </p>
+    </footer>
+  </main>
+
+  <!-- ==================== NAVIGATION BASSE MOBILE ==================== -->
+  <nav class="no-print fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
+    <div class="bg-slate-50 border-b border-slate-200 px-3 py-1">
+      <div class="max-w-3xl mx-auto flex items-center justify-center gap-2 text-[10px] text-slate-600 truncate">
+        <span class="dc-brand-slot-sm inline-flex items-center shrink-0"></span>
+        <span class="truncate">WWW.DIGITAL-CASTEL.FR — Tous droits réservés.</span>
+      </div>
+    </div>
+    <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
+      <button data-tab="client" onclick="switchTab('client')" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 transition">
+        <i data-lucide="user" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold">Client</span>
+      </button>
+      <button data-tab="pieces" onclick="switchTab('pieces')" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 transition">
+        <div class="relative">
+          <i data-lucide="layout-grid" class="w-5 h-5"></i>
+          <span id="nav-badge-pieces" class="absolute -top-1.5 -right-2.5 bg-sky-500 text-slate-950 text-[9px] font-bold px-1.5 rounded-full hidden">0</span>
+        </div>
+        <span class="text-[11px] font-semibold">Pièces</span>
+      </button>
+      <button data-tab="reseaux" onclick="switchTab('reseaux')" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 transition">
+        <i data-lucide="gauge" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold">Réseaux</span>
+      </button>
+      <button data-tab="devis" onclick="switchTab('devis')" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 transition">
+        <i data-lucide="file-text" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold">Devis</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODALE : AJOUTER UNE PIÈCE ==================== -->
+  <div id="modal-room" class="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl animate-fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg text-slate-900">Nouvelle pièce</h3>
+        <button onclick="closeModal('modal-room')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="dc-modal-branding mb-3 p-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2"></div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Nom de la pièce</label>
+          <input id="new-room-name" type="text" placeholder="Ex: Cellier, Salle d'eau, Pool house..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none text-sm font-medium">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-2">Choisir une icône</label>
+          <div id="icon-picker" class="grid grid-cols-6 gap-2"></div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button onclick="closeModal('modal-room')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm">Annuler</button>
+          <button onclick="confirmAddRoom()" class="flex-1 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-slate-950 font-bold text-sm shadow-sm">Ajouter</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE : AJOUTER UNE LIGNE LIBRE ==================== -->
+  <div id="modal-custom-line" class="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl animate-fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg text-slate-900">Ajouter une prestation</h3>
+        <button onclick="closeModal('modal-custom-line')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="dc-modal-branding mb-3 p-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2"></div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Désignation</label>
+          <input id="custom-line-desc" type="text" placeholder="Ex: Recherche de fuite, Désembouage..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 outline-none text-sm">
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="fillCustomPreset('Forfait déplacement & outillage', 1, 65)" class="text-[11px] bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-full font-medium">+ Déplacement</button>
+          <button type="button" onclick="fillCustomPreset('Recherche de fuite non destructive', 1, 160)" class="text-[11px] bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-full font-medium">+ Recherche fuite</button>
+          <button type="button" onclick="fillCustomPreset('Dégorgement / curage canalisation', 1, 190)" class="text-[11px] bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-full font-medium">+ Dégorgement</button>
+          <button type="button" onclick="fillCustomPreset('Dépose anciens sanitaires & évacuation', 1, 150)" class="text-[11px] bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-full font-medium">+ Dépose</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Quantité</label>
+            <input id="custom-line-qty" type="number" step="0.5" min="0.5" value="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 outline-none text-sm font-semibold">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Prix U. HT (€)</label>
+            <input id="custom-line-price" type="number" step="1" min="0" value="95" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 outline-none text-sm font-semibold">
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button onclick="closeModal('modal-custom-line')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm">Annuler</button>
+          <button onclick="confirmAddCustomLine()" class="flex-1 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-slate-950 font-bold text-sm shadow-sm">Ajouter au devis</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE : CONFIRMATION RÉINITIALISATION ==================== -->
+  <div id="modal-reset" class="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl animate-fade-in">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="bg-red-100 text-red-600 p-2 rounded-full">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 class="font-bold text-base text-slate-900">Nouveau chantier ?</h3>
+      </div>
+      <div class="dc-modal-branding mb-3 p-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2"></div>
+      <p class="text-sm text-slate-600 mb-5">Toutes les saisies client, pièces, réseaux et modifications de devis actuelles seront effacées pour repartir à zéro.</p>
+      <div class="flex gap-2">
+        <button onclick="closeModal('modal-reset')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm">Annuler</button>
+        <button onclick="confirmResetApp()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm">Réinitialiser</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast" class="no-print fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl border border-slate-700 flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-sky-400"></i>
+    <span id="toast-msg">Enregistré</span>
+  </div>
+
+  <!-- ==================== LOGIQUE APPLICATIVE JAVASCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = 'eaudevis_artisan_data_v1';
+
+    // Catalogue plomberie par pièce (Prix HT moyens fourniture + pose en €)
+    const CATALOG = [
+      {
+        id: 'robinetterie',
+        title: 'Robinetterie',
+        icon: 'droplet',
+        color: 'text-sky-600 bg-sky-50',
+        items: [
+          { id: 'rob_lavabo', label: 'Mitigeur lavabo / vasque', price: 145, desc: 'Fourniture & pose mitigeur lavabo + flexibles & vidage' },
+          { id: 'rob_evier', label: 'Mitigeur évier (bec haut / douchette)', price: 195, desc: 'Fourniture & pose mitigeur évier cuisine' },
+          { id: 'rob_douche', label: 'Mitigeur thermostatique douche', price: 240, desc: 'Fourniture & pose colonne / mitigeur thermostatique douche' },
+          { id: 'rob_baignoire', label: 'Ensemble bain-douche', price: 290, desc: 'Fourniture & pose robinetterie bain-douche' },
+          { id: 'rob_ext', label: 'Robinet de puisage extérieur antigel', price: 135, desc: 'Fourniture & pose robinet extérieur + raccordement' },
+        ]
+      },
+      {
+        id: 'sanitaires',
+        title: 'Sanitaires & Meubles',
+        icon: 'bath',
+        color: 'text-cyan-700 bg-cyan-50',
+        items: [
+          { id: 'san_wc_pose', label: 'WC à poser complet', price: 420, desc: 'Fourniture, pose & raccordement WC à poser NF' },
+          { id: 'san_wc_susp', label: 'WC suspendu + bâti-support', price: 780, desc: 'Bâti-support, cuvette suspendue, habillage & raccordement' },
+          { id: 'san_lavemain', label: 'Lave-mains + robinet eau froide', price: 260, desc: 'Lave-mains, robinet, siphon & raccordement' },
+          { id: 'san_receveur', label: 'Receveur de douche extra-plat', price: 690, desc: 'Receveur, bonde grand débit & étanchéité périphérique' },
+          { id: 'san_meuble', label: 'Meuble vasque + miroir', price: 640, desc: 'Meuble sous-vasque, plan/vasque & raccordement' },
+          { id: 'san_lavelinge', label: 'Robinet machine à laver / LV', price: 85, desc: 'Robinet d’arrêt + arrivée & évacuation dédiée' },
+        ]
+      },
+      {
+        id: 'evacuations',
+        title: 'Évacuations & Alimentations',
+        icon: 'git-merge',
+        color: 'text-indigo-600 bg-indigo-50',
+        items: [
+          { id: 'eva_siphon', label: 'Siphon / Bonde / Flexibles', price: 65, desc: 'Remplacement siphon, bonde & flexibles d’alimentation' },
+          { id: 'eva_pvc', label: 'Création évacuation PVC (forfait)', price: 140, desc: 'Tube PVC, culottes, colliers & raccordement' },
+          { id: 'eva_alim', label: 'Attente eau chaude / froide', price: 120, desc: 'Création sortie d’eau EF/EC + platine de fixation' },
+          { id: 'eva_clapet', label: 'Clapet anti-retour / Anti-bélier', price: 110, desc: 'Fourniture & pose dispositif de protection réseau' },
+        ]
+      }
+    ];
+
+    // Éléments chaufferie, réseaux & sécurité
+    const RESEAU_ITEMS = [
+      { id: 'res_ce_elec', label: 'Chauffe-eau électrique (150-200L)', price: 980, desc: 'Fourniture, pose, groupe de sécurité & raccordement' },
+      { id: 'res_ce_thermo', label: 'Chauffe-eau thermodynamique', price: 2450, desc: 'Fourniture, pose & mise en service ballon thermo' },
+      { id: 'res_gs', label: 'Groupe de sécurité + vase d’expansion', price: 165, desc: 'Remplacement groupe de sécurité & contrôle pression' },
+      { id: 'res_reducteur', label: 'Réducteur de pression + manomètre', price: 155, desc: 'Régulation pression réseau (3 bar) & contrôle' },
+      { id: 'res_nourrice', label: 'Collecteur / Nourrice + vannes d’arrêt', price: 230, desc: 'Nourrice EF/EC avec vannes d’isolement par départ' },
+      { id: 'res_tube_ml', label: 'Réseau PER / Multicouche / Cuivre (ml)', price: 38, desc: 'Fourniture & pose canalisation (au mètre linéaire)' },
+      { id: 'res_adoucisseur', label: 'Adoucisseur d’eau + bypass', price: 1650, desc: 'Pose, bypass, raccordement & réglage dureté' },
+      { id: 'res_coupure', label: 'Vanne de coupure générale / Compteur', price: 175, desc: 'Remplacement vanne d’arrêt générale' },
+    ];
+
+    const ROOM_ICONS = ['utensils', 'bath', 'shower-head', 'droplets', 'door-open', 'washing-machine', 'home', 'flame', 'trees', 'warehouse', 'box', 'wrench'];
+
+    function getDefaultState() {
+      return {
+        activeTab: 'pieces',
+        selectedRoomId: 'sdb',
+        artisan: {
+          company: 'AquaCastel Plomberie',
+          address: '12 Rue de l’Artisan, 35410 Châteaugiron',
+          phone: '06 12 34 56 78',
+          email: 'contact@aquacastel-plomberie.fr',
+          siret: 'SIRET : 123 456 789 00012'
+        },
+        client: {
+          name: '',
+          address: '',
+          phone: '',
+          email: '',
+          type: 'Rénovation',
+          surface: '',
+          date: new Date().toISOString().split('T')[0]
+        },
+        rooms: [
+          { id: 'sdb', name: 'Salle de bain', icon: 'bath', counts: {}, note: '' },
+          { id: 'cuisine', name: 'Cuisine', icon: 'utensils', counts: {}, note: '' },
+          { id: 'wc', name: 'WC', icon: 'door-open', counts: {}, note: '' },
+          { id: 'sde', name: 'Salle d’eau', icon: 'shower-head', counts: {}, note: '' },
+          { id: 'buanderie', name: 'Buanderie', icon: 'washing-machine', counts: {}, note: '' },
+          { id: 'cellier', name: 'Cellier / Chaufferie', icon: 'flame', counts: {}, note: '' },
+          { id: 'exterieur', name: 'Extérieur / Jardin', icon: 'trees', counts: {}, note: '' },
+        ],
+        reseaux: {},
+        reseauxNote: '',
+        devis: {
+          tvaRate: 10,
+          discountType: 'percent',
+          discountValue: 0,
+          overrides: {},
+          customLines: [],
+          validity: '30 jours',
+          paymentTerms: 'Acompte 30% à la commande, solde à la réception des travaux.'
+        }
+      };
+    }
+
+    let state = loadState();
+    let selectedNewRoomIcon = 'wrench';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...getDefaultState(), ...parsed };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState(showToastMsg = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateHeaderAndBadges();
+        if (showToastMsg) showToast(showToastMsg);
+      } catch (e) {
+        console.error('Erreur sauvegarde localStorage', e);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+        toast.classList.remove('opacity-100');
+      }, 2200);
+    }
+
+    function formatEuro(val) {
+      const num = Number(val) || 0;
+      return num.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    }
+
+    function buildDevisLines() {
+      const lines = [];
+      const itemLookup = {};
+      CATALOG.forEach(cat => cat.items.forEach(it => itemLookup[it.id] = it));
+
+      const roomAgg = {};
+      state.rooms.forEach(room => {
+        Object.entries(room.counts || {}).forEach(([itemId, qty]) => {
+          if (qty > 0 && itemLookup[itemId]) {
+            if (!roomAgg[itemId]) {
+              roomAgg[itemId] = { item: itemLookup[itemId], qty: 0, roomNames: [] };
+            }
+            roomAgg[itemId].qty += qty;
+            roomAgg[itemId].roomNames.push(`${room.name} (${qty})`);
+          }
+        });
+      });
+
+      Object.entries(roomAgg).forEach(([itemId, data]) => {
+        const lineId = `cat_${itemId}`;
+        const ov = state.devis.overrides[lineId] || {};
+        if (ov.deleted) return;
+        lines.push({
+          id: lineId,
+          source: 'Pièces',
+          desc: ov.desc !== undefined ? ov.desc : data.item.desc,
+          detail: data.roomNames.join(', '),
+          qty: ov.qty !== undefined ? ov.qty : data.qty,
+          unitPrice: ov.unitPrice !== undefined ? ov.unitPrice : data.item.price,
+        });
+      });
+
+      RESEAU_ITEMS.forEach(rItem => {
+        const qty = state.reseaux[rItem.id] || 0;
+        if (qty > 0) {
+          const lineId = `res_${rItem.id}`;
+          const ov = state.devis.overrides[lineId] || {};
+          if (ov.deleted) return;
+          lines.push({
+            id: lineId,
+            source: 'Réseaux',
+            desc: ov.desc !== undefined ? ov.desc : rItem.desc,
+            detail: 'Chaufferie & réseaux',
+            qty: ov.qty !== undefined ? ov.qty : qty,
+            unitPrice: ov.unitPrice !== undefined ? ov.unitPrice : rItem.price,
+          });
+        }
+      });
+
+      (state.devis.customLines || []).forEach(cl => {
+        lines.push({
+          id: cl.id,
+          source: 'Libre',
+          desc: cl.desc,
+          detail: 'Prestation spécifique',
+          qty: cl.qty,
+          unitPrice: cl.unitPrice,
+          isCustom: true
+        });
+      });
+
+      return lines;
+    }
+
+    function computeTotals() {
+      const lines = buildDevisLines();
+      const subTotalHT = lines.reduce((sum, l) => sum + (Number(l.qty) * Number(l.unitPrice)), 0);
+      let discountHT = 0;
+      const dVal = Number(state.devis.discountValue) || 0;
+      if (dVal > 0) {
+        discountHT = state.devis.discountType === 'percent'
+          ? subTotalHT * (dVal / 100)
+          : dVal;
+      }
+      const totalHT = Math.max(0, subTotalHT - discountHT);
+      const tvaRate = Number(state.devis.tvaRate) || 0;
+      const tvaAmount = totalHT * (tvaRate / 100);
+      const totalTTC = totalHT + tvaAmount;
+
+      return { lines, subTotalHT, discountHT, totalHT, tvaRate, tvaAmount, totalTTC };
+    }
+
+    function updateHeaderAndBadges() {
+      const totals = computeTotals();
+      document.getElementById('header-total-ttc').textContent = formatEuro(totals.totalTTC);
+      document.getElementById('header-total-ht').textContent = formatEuro(totals.totalHT);
+      document.getElementById('header-tva-rate').textContent = totals.tvaRate;
+      document.getElementById('header-client-name').textContent = state.client.name.trim() || 'Nouveau client';
+
+      let totalPiecesItems = 0;
+      state.rooms.forEach(r => {
+        Object.values(r.counts || {}).forEach(q => totalPiecesItems += (Number(q) || 0));
+      });
+      const badge = document.getElementById('nav-badge-pieces');
+      if (totalPiecesItems > 0) {
+        badge.textContent = totalPiecesItems;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function render() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('text-sky-600', isActive);
+        btn.classList.toggle('text-slate-500', !isActive);
+        btn.classList.toggle('bg-sky-50/70', isActive);
+      });
+
+      const container = document.getElementById('tab-content');
+      if (state.activeTab === 'client') {
+        container.innerHTML = renderClientTab();
+      } else if (state.activeTab === 'pieces') {
+        container.innerHTML = renderPiecesTab();
+      } else if (state.activeTab === 'reseaux') {
+        container.innerHTML = renderReseauxTab();
+      } else if (state.activeTab === 'devis') {
+        container.innerHTML = renderDevisTab();
+      }
+
+      hydrateBranding();
+      updateHeaderAndBadges();
+      lucide.createIcons();
+    }
+
+    function hydrateBranding() {
+      const tpl = document.getElementById('tpl-dc-logo');
+      if (!tpl) return;
+      const logoHtml = tpl.innerHTML;
+
+      document.querySelectorAll('.dc-brand-slot').forEach(el => {
+        el.innerHTML = logoHtml;
+      });
+      document.querySelectorAll('.dc-brand-slot-sm').forEach(el => {
+        el.innerHTML = logoHtml.replace('h-7', 'h-4');
+      });
+      document.querySelectorAll('.dc-modal-branding').forEach(el => {
+        el.innerHTML = `
+          <span class="shrink-0">${logoHtml.replace('h-7', 'h-5')}</span>
+          <span class="text-[10px] text-slate-600 leading-tight text-right">Devis réalisé avec un outil créé par <strong>WWW.DIGITAL-CASTEL.FR</strong> - L'artisan de votre visibilité numérique — Tous droits réservés.</span>
+        `;
+      });
+    }
+
+    // ==================== ONGLET 1 : CLIENT ====================
+    function renderClientTab() {
+      const c = state.client;
+      const types = ['Rénovation', 'Neuf', 'Dépannage'];
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200">
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="bg-slate-900 text-sky-400 p-2 rounded-xl">
+                <i data-lucide="user" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="font-bold text-base text-slate-900">Fiche Client & Chantier</h2>
+                <p class="text-xs text-slate-500">Informations pour l'en-tête du devis</p>
+              </div>
+            </div>
+
+            <div class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Nom & Prénom / Société</label>
+                <input type="text" value="${escapeHtml(c.name)}" oninput="updateClient('name', this.value)" placeholder="Ex: M. et Mme Martin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none text-sm font-medium">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Adresse du chantier</label>
+                <input type="text" value="${escapeHtml(c.address)}" oninput="updateClient('address', this.value)" placeholder="Ex: 14 Rue de la Mairie, 35410 Châteaugiron" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 outline-none text-sm">
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Téléphone</label>
+                  <input type="tel" value="${escapeHtml(c.phone)}" oninput="updateClient('phone', this.value)" placeholder="06 00 00 00 00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 outline-none text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email</label>
+                  <input type="email" value="${escapeHtml(c.email)}" oninput="updateClient('email', this.value)" placeholder="client@email.fr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 outline-none text-sm">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Type d'intervention</label>
+                <div class="grid grid-cols-3 gap-2">
+                  ${types.map(t => `
+                    <button type="button" onclick="setProjectType('${t}')" class="py-2.5 px-2 rounded-xl text-xs font-bold border transition ${c.type === t ? 'bg-slate-900 text-sky-400 border-slate-900 shadow-xs' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                      ${t}
+                    </button>
+                  `).join('')}
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1.5">Astuce : le choix ajuste automatiquement la TVA recommandée (${c.type === 'Neuf' ? '20%' : '10%'}).</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Surface approx. (m²)</label>
+                  <input type="number" value="${escapeHtml(c.surface)}" oninput="updateClient('surface', this.value)" placeholder="Ex: 110" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 outline-none text-sm font-semibold">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Date de visite</label>
+                  <input type="date" value="${escapeHtml(c.date)}" oninput="updateClient('date', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 outline-none text-sm font-semibold">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="switchTab('pieces')" class="w-full bg-sky-500 hover:bg-sky-600 text-slate-950 font-bold py-3.5 rounded-2xl shadow-sm flex items-center justify-center gap-2 transition">
+            <span>Commencer le relevé des pièces</span>
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    function updateClient(field, val) {
+      state.client[field] = val;
+      saveState();
+    }
+
+    function setProjectType(type) {
+      state.client.type = type;
+      state.devis.tvaRate = (type === 'Neuf') ? 20 : 10;
+      saveState('TVA ajustée à ' + state.devis.tvaRate + '%');
+      render();
+    }
+
+    // ==================== ONGLET 2 : PIÈCES ====================
+    function getRoomSubtotal(room) {
+      let total = 0;
+      let count = 0;
+      CATALOG.forEach(cat => {
+        cat.items.forEach(it => {
+          const q = room.counts[it.id] || 0;
+          total += q * it.price;
+          count += q;
+        });
+      });
+      return { total, count };
+    }
+
+    function renderPiecesTab() {
+      const room = state.rooms.find(r => r.id === state.selectedRoomId) || state.rooms[0];
+      if (room && room.id !== state.selectedRoomId) state.selectedRoomId = room.id;
+      const roomStats = getRoomSubtotal(room);
+
+      return `
+        <div class="space-y-3.5">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${state.rooms.map(r => {
+              const active = r.id === room.id;
+              const stats = getRoomSubtotal(r);
+              return `
+                <button onclick="selectRoom('${r.id}')" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border transition ${active ? 'bg-slate-900 text-sky-400 border-slate-900 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                  <i data-lucide="${r.icon}" class="w-3.5 h-3.5"></i>
+                  <span>${escapeHtml(r.name)}</span>
+                  ${stats.count > 0 ? `<span class="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] ${active ? 'bg-sky-500 text-slate-950' : 'bg-slate-200 text-slate-800'}">${stats.count}</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+            <button onclick="openAddRoomModal()" class="shrink-0 flex items-center gap-1 px-3 py-2 rounded-full text-xs font-bold bg-sky-100 text-sky-900 border border-sky-300 hover:bg-sky-200 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Pièce</span>
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="bg-slate-100 text-slate-800 p-2 rounded-xl shrink-0">
+                <i data-lucide="${room.icon}" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <h2 class="font-bold text-base text-slate-900 truncate">${escapeHtml(room.name)}</h2>
+                <p class="text-xs text-slate-500">Sous-total pièce : <strong class="text-slate-900">${formatEuro(roomStats.total)} HT</strong></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="duplicateRoom('${room.id}')" title="Dupliquer la pièce" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+              </button>
+              ${state.rooms.length > 1 ? `
+                <button onclick="deleteRoom('${room.id}')" title="Supprimer la pièce" class="p-2 rounded-xl text-slate-400 hover:bg-red-50 hover:text-red-600 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl px-3.5 py-2.5 border border-slate-200 flex items-center gap-2">
+            <i data-lucide="sticky-note" class="w-4 h-4 text-sky-500 shrink-0"></i>
+            <input type="text" value="${escapeHtml(room.note || '')}" oninput="updateRoomNote('${room.id}', this.value)" placeholder="Note chantier pour ${escapeHtml(room.name)} (ex: évacuation Ø40, entraxe 150mm...)" class="w-full text-xs bg-transparent outline-none text-slate-700 placeholder:text-slate-400">
+          </div>
+
+          ${CATALOG.map(cat => `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="p-1.5 rounded-lg ${cat.color}">
+                    <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                  </span>
+                  <h3 class="font-bold text-sm text-slate-800">${cat.title}</h3>
+                </div>
+              </div>
+              <div class="divide-y divide-slate-100">
+                ${cat.items.map(it => {
+                  const qty = room.counts[it.id] || 0;
+                  return `
+                    <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 ${qty > 0 ? 'bg-sky-50/50' : ''}">
+                      <div class="min-w-0 flex-1">
+                        <div class="font-semibold text-sm text-slate-900 leading-tight">${it.label}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${it.price} € HT / u</div>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="changeRoomItem('${room.id}', '${it.id}', -1)" class="btn-touch w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-lg flex items-center justify-center border border-slate-200">
+                          <i data-lucide="minus" class="w-4 h-4"></i>
+                        </button>
+                        <span class="w-7 text-center font-extrabold text-base ${qty > 0 ? 'text-sky-600' : 'text-slate-400'}">${qty}</span>
+                        <button onclick="changeRoomItem('${room.id}', '${it.id}', 1)" class="btn-touch w-10 h-10 rounded-xl bg-slate-900 hover:bg-slate-800 text-sky-400 font-bold text-lg flex items-center justify-center shadow-xs">
+                          <i data-lucide="plus" class="w-4 h-4"></i>
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function selectRoom(roomId) {
+      state.selectedRoomId = roomId;
+      saveState();
+      render();
+    }
+
+    function changeRoomItem(roomId, itemId, delta) {
+      const room = state.rooms.find(r => r.id === roomId);
+      if (!room) return;
+      const current = room.counts[itemId] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) delete room.counts[itemId];
+      else room.counts[itemId] = next;
+      saveState();
+      render();
+    }
+
+    function updateRoomNote(roomId, val) {
+      const room = state.rooms.find(r => r.id === roomId);
+      if (room) {
+        room.note = val;
+        saveState();
+      }
+    }
+
+    function openAddRoomModal() {
+      document.getElementById('new-room-name').value = '';
+      selectedNewRoomIcon = 'wrench';
+      renderIconPicker();
+      openModal('modal-room');
+    }
+
+    function renderIconPicker() {
+      const picker = document.getElementById('icon-picker');
+      picker.innerHTML = ROOM_ICONS.map(icon => `
+        <button type="button" onclick="selectNewIcon('${icon}')" class="p-2.5 rounded-xl border flex items-center justify-center transition ${selectedNewRoomIcon === icon ? 'bg-slate-900 text-sky-400 border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+          <i data-lucide="${icon}" class="w-4 h-4"></i>
+        </button>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function selectNewIcon(icon) {
+      selectedNewRoomIcon = icon;
+      renderIconPicker();
+    }
+
+    function confirmAddRoom() {
+      const name = document.getElementById('new-room-name').value.trim();
+      if (!name) {
+        showToast('Indiquez un nom de pièce');
+        return;
+      }
+      const id = 'room_' + Date.now();
+      state.rooms.push({ id, name, icon: selectedNewRoomIcon, counts: {}, note: '' });
+      state.selectedRoomId = id;
+      closeModal('modal-room');
+      saveState('Pièce ajoutée');
+      render();
+    }
+
+    function duplicateRoom(roomId) {
+      const original = state.rooms.find(r => r.id === roomId);
+      if (!original) return;
+      const id = 'room_' + Date.now();
+      state.rooms.push({
+        id,
+        name: original.name + ' (copie)',
+        icon: original.icon,
+        counts: { ...original.counts },
+        note: original.note
+      });
+      state.selectedRoomId = id;
+      saveState('Pièce dupliquée');
+      render();
+    }
+
+    function deleteRoom(roomId) {
+      if (state.rooms.length <= 1) return;
+      state.rooms = state.rooms.filter(r => r.id !== roomId);
+      state.selectedRoomId = state.rooms[0].id;
+      saveState('Pièce supprimée');
+      render();
+    }
+
+    // ==================== ONGLET 3 : RÉSEAUX & CHAUFFERIE ====================
+    function renderReseauxTab() {
+      let reseauxTotal = 0;
+      RESEAU_ITEMS.forEach(r => reseauxTotal += (state.reseaux[r.id] || 0) * r.price);
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="bg-sky-500 text-slate-950 p-2 rounded-xl">
+                <i data-lucide="gauge" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="font-bold text-base">Réseaux & Chaufferie</h2>
+                <p class="text-xs text-slate-300">Eau chaude, nourrices & sécurité</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] uppercase text-slate-400">Sous-total HT</div>
+              <div class="font-extrabold text-sky-400 text-base">${formatEuro(reseauxTotal)}</div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs divide-y divide-slate-100 overflow-hidden">
+            ${RESEAU_ITEMS.map(it => {
+              const qty = state.reseaux[it.id] || 0;
+              return `
+                <div class="px-3.5 py-3 flex items-center justify-between gap-2 ${qty > 0 ? 'bg-sky-50/50' : ''}">
+                  <div class="min-w-0 flex-1">
+                    <div class="font-semibold text-sm text-slate-900 leading-snug">${it.label}</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">${it.price} € HT / u</div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="changeReseauItem('${it.id}', -1)" class="btn-touch w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center border border-slate-200">
+                      <i data-lucide="minus" class="w-4 h-4"></i>
+                    </button>
+                    <span class="w-7 text-center font-extrabold text-base ${qty > 0 ? 'text-sky-600' : 'text-slate-400'}">${qty}</span>
+                    <button onclick="changeReseauItem('${it.id}', 1)" class="btn-touch w-10 h-10 rounded-xl bg-slate-900 hover:bg-slate-800 text-sky-400 flex items-center justify-center shadow-xs">
+                      <i data-lucide="plus" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200">
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Observations réseaux / Pression / TH</label>
+            <textarea rows="2" oninput="updateReseauxNote(this.value)" placeholder="Ex: Pression statique 4,8 bar, dureté 28 °fH, canalisation plomb à déposer..." class="w-full text-xs border border-slate-200 rounded-xl p-2.5 outline-none focus:border-sky-500">${escapeHtml(state.reseauxNote || '')}</textarea>
+          </div>
+
+          <button onclick="switchTab('devis')" class="w-full bg-sky-500 hover:bg-sky-600 text-slate-950 font-bold py-3.5 rounded-2xl shadow-sm flex items-center justify-center gap-2 transition">
+            <span>Voir & ajuster le devis final</span>
+            <i data-lucide="file-text" class="w-5 h-5"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    function changeReseauItem(itemId, delta) {
+      const current = state.reseaux[itemId] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) delete state.reseaux[itemId];
+      else state.reseaux[itemId] = next;
+      saveState();
+      render();
+    }
+
+    function updateReseauxNote(val) {
+      state.reseauxNote = val;
+      saveState();
+    }
+
+    // ==================== ONGLET 4 : DEVIS MODIFIABLE ====================
+    function renderDevisTab() {
+      const totals = computeTotals();
+      const d = state.devis;
+
+      return `
+        <div class="space-y-4">
+          <div class="print-only border-b-2 border-slate-900 pb-4 mb-4">
+            <div class="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-200">
+              <div class="dc-brand-slot flex items-center"></div>
+              <p class="text-[10px] text-slate-600 text-right">
+                Devis réalisé avec un outil créé par <strong>WWW.DIGITAL-CASTEL.FR</strong> - L'artisan de votre visibilité numérique — Tous droits réservés.
+              </p>
+            </div>
+            <div class="flex justify-between items-start">
+              <div>
+                <h1 class="text-2xl font-extrabold text-slate-900">${escapeHtml(state.artisan.company)}</h1>
+                <p class="text-xs text-slate-600">${escapeHtml(state.artisan.address)}</p>
+                <p class="text-xs text-slate-600">${escapeHtml(state.artisan.phone)} • ${escapeHtml(state.artisan.email)}</p>
+                <p class="text-xs text-slate-500 mt-1">${escapeHtml(state.artisan.siret)}</p>
+              </div>
+              <div class="text-right">
+                <div class="text-xl font-bold text-slate-900">DEVIS ESTIMATIF</div>
+                <p class="text-xs text-slate-600">Date : ${state.client.date}</p>
+                <p class="text-xs text-slate-600">Chantier : ${state.client.type} ${state.client.surface ? '(' + state.client.surface + ' m²)' : ''}</p>
+              </div>
+            </div>
+            <div class="mt-4 p-3 bg-slate-100 rounded-lg">
+              <p class="text-xs font-bold uppercase text-slate-500">Client :</p>
+              <p class="font-bold text-sm">${escapeHtml(state.client.name || 'Non renseigné')}</p>
+              <p class="text-xs">${escapeHtml(state.client.address || '')}</p>
+              <p class="text-xs">${escapeHtml(state.client.phone || '')} ${escapeHtml(state.client.email || '')}</p>
+            </div>
+          </div>
+
+          <div class="no-print grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="openCustomLineModal()" class="bg-sky-500 hover:bg-sky-600 text-slate-950 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-xs">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Ligne libre</span>
+            </button>
+            <button onclick="copyQuoteSummary()" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-xs">
+              <i data-lucide="share-2" class="w-4 h-4 text-sky-400"></i>
+              <span>Copier résumé</span>
+            </button>
+            <button onclick="window.print()" class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>PDF / Imprimer</span>
+            </button>
+            <button onclick="openModal('modal-reset')" class="bg-white hover:bg-red-50 text-red-600 border border-red-200 font-semibold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>Nouveau</span>
+            </button>
+          </div>
+
+          <div class="print-card bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-sky-600 no-print"></i>
+                <span>Détail du devis (${totals.lines.length} lignes)</span>
+              </h2>
+              <span class="no-print text-[11px] text-slate-500">Modifiable en direct</span>
+            </div>
+
+            ${totals.lines.length === 0 ? `
+              <div class="p-8 text-center">
+                <div class="inline-flex p-3 rounded-full bg-slate-100 text-slate-400 mb-2">
+                  <i data-lucide="clipboard-list" class="w-6 h-6"></i>
+                </div>
+                <p class="text-sm font-semibold text-slate-700">Aucun élément saisi pour le moment</p>
+                <p class="text-xs text-slate-500 mt-1 mb-4">Allez dans l'onglet Pièces ou Réseaux pour ajouter des sanitaires, robinets, etc.</p>
+                <button onclick="switchTab('pieces')" class="bg-slate-900 text-sky-400 px-4 py-2 rounded-xl text-xs font-bold">Aller aux pièces</button>
+              </div>
+            ` : `
+              <div class="divide-y divide-slate-100">
+                ${totals.lines.map(line => `
+                  <div class="p-3 sm:p-3.5 hover:bg-slate-50/70 transition">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                      <div class="flex-1 min-w-0">
+                        <input type="text" value="${escapeHtml(line.desc)}" onchange="editLine('${line.id}', 'desc', this.value, ${!!line.isCustom})" class="w-full font-semibold text-sm text-slate-900 bg-transparent border-b border-transparent focus:border-sky-500 outline-none">
+                        <div class="text-[10px] text-slate-500 mt-0.5 truncate">${escapeHtml(line.detail)}</div>
+                      </div>
+                      <button onclick="deleteLine('${line.id}', ${!!line.isCustom})" title="Supprimer la ligne" class="no-print p-1 text-slate-300 hover:text-red-500 transition">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <div class="flex items-center gap-2">
+                        <div class="flex items-center bg-slate-100 rounded-lg px-2 py-1">
+                          <span class="text-slate-500 mr-1">Qté</span>
+                          <input type="number" step="0.5" min="0" value="${line.qty}" onchange="editLine('${line.id}', 'qty', this.value, ${!!line.isCustom})" class="w-12 bg-transparent font-bold text-slate-900 outline-none text-center">
+                        </div>
+                        <div class="flex items-center bg-slate-100 rounded-lg px-2 py-1">
+                          <span class="text-slate-500 mr-1">PU HT</span>
+                          <input type="number" step="1" min="0" value="${line.unitPrice}" onchange="editLine('${line.id}', 'unitPrice', this.value, ${!!line.isCustom})" class="w-14 bg-transparent font-bold text-slate-900 outline-none text-right">
+                          <span class="text-slate-500 ml-0.5">€</span>
+                        </div>
+                      </div>
+                      <div class="font-extrabold text-sm text-slate-900">${formatEuro(line.qty * line.unitPrice)}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <div class="print-card bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-4">
+            <div class="no-print grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b border-slate-100">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1.5">Taux de TVA</label>
+                <div class="grid grid-cols-3 gap-1.5">
+                  ${[5.5, 10, 20].map(rate => `
+                    <button type="button" onclick="setTva(${rate})" class="py-1.5 rounded-lg text-xs font-bold border transition ${Number(d.tvaRate) === rate ? 'bg-slate-900 text-sky-400 border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                      ${rate}%
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1.5">Remise commerciale</label>
+                <div class="flex gap-1.5">
+                  <input type="number" min="0" step="1" value="${d.discountValue}" oninput="setDiscountValue(this.value)" placeholder="0" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold outline-none focus:border-sky-500">
+                  <button type="button" onclick="toggleDiscountType()" class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800 shrink-0">
+                    ${d.discountType === 'percent' ? '%' : '€'}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 text-sm">
+              <div class="flex justify-between text-slate-600">
+                <span>Sous-total HT</span>
+                <span class="font-semibold">${formatEuro(totals.subTotalHT)}</span>
+              </div>
+              ${totals.discountHT > 0 ? `
+                <div class="flex justify-between text-emerald-600">
+                  <span>Remise (${d.discountType === 'percent' ? d.discountValue + '%' : formatEuro(d.discountValue)})</span>
+                  <span class="font-semibold">- ${formatEuro(totals.discountHT)}</span>
+                </div>
+              ` : ''}
+              <div class="flex justify-between text-slate-700 font-semibold">
+                <span>Total HT Net</span>
+                <span>${formatEuro(totals.totalHT)}</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>TVA (${totals.tvaRate}%)</span>
+                <span class="font-semibold">${formatEuro(totals.tvaAmount)}</span>
+              </div>
+              <div class="flex justify-between items-center pt-2.5 mt-2 border-t-2 border-slate-900">
+                <span class="font-extrabold text-base text-slate-900">TOTAL TTC</span>
+                <span class="font-extrabold text-xl text-sky-600">${formatEuro(totals.totalTTC)}</span>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
+              <p><strong>Validité du devis :</strong> ${d.validity}</p>
+              <p><strong>Règlement :</strong> ${d.paymentTerms}</p>
+              <p class="print-only pt-1 text-[10px] text-slate-700 font-medium">
+                Devis réalisé avec un outil créé par WWW.DIGITAL-CASTEL.FR - L'artisan de votre visibilité numérique — Tous droits réservés.
+              </p>
+            </div>
+
+            <div class="print-only pt-8 grid grid-cols-2 gap-8">
+              <div class="border border-slate-300 rounded-lg p-3 h-24">
+                <p class="text-[10px] font-bold uppercase text-slate-500">Bon pour accord - Signature Client</p>
+              </div>
+              <div class="border border-slate-300 rounded-lg p-3 h-24">
+                <p class="text-[10px] font-bold uppercase text-slate-500">Cachet & Signature Artisan</p>
+              </div>
+            </div>
+          </div>
+
+          <details class="no-print bg-white rounded-2xl border border-slate-200 p-3.5 text-xs">
+            <summary class="font-bold text-slate-700 cursor-pointer flex items-center justify-between">
+              <span>⚙️ Coordonnées de mon entreprise (en-tête PDF)</span>
+            </summary>
+            <div class="space-y-2.5 mt-3 pt-3 border-t border-slate-100">
+              <input type="text" value="${escapeHtml(state.artisan.company)}" oninput="updateArtisan('company', this.value)" placeholder="Nom entreprise" class="w-full px-3 py-2 rounded-lg border border-slate-200">
+              <input type="text" value="${escapeHtml(state.artisan.address)}" oninput="updateArtisan('address', this.value)" placeholder="Adresse" class="w-full px-3 py-2 rounded-lg border border-slate-200">
+              <div class="grid grid-cols-2 gap-2">
+                <input type="text" value="${escapeHtml(state.artisan.phone)}" oninput="updateArtisan('phone', this.value)" placeholder="Téléphone" class="w-full px-3 py-2 rounded-lg border border-slate-200">
+                <input type="text" value="${escapeHtml(state.artisan.siret)}" oninput="updateArtisan('siret', this.value)" placeholder="SIRET" class="w-full px-3 py-2 rounded-lg border border-slate-200">
+              </div>
+              <input type="email" value="${escapeHtml(state.artisan.email)}" oninput="updateArtisan('email', this.value)" placeholder="Email" class="w-full px-3 py-2 rounded-lg border border-slate-200">
+            </div>
+          </details>
+        </div>
+      `;
+    }
+
+    function editLine(lineId, field, value, isCustom) {
+      const parsedVal = (field === 'qty' || field === 'unitPrice') ? Math.max(0, parseFloat(value) || 0) : value;
+      if (isCustom) {
+        const cl = state.devis.customLines.find(c => c.id === lineId);
+        if (cl) cl[field] = parsedVal;
+      } else {
+        if (!state.devis.overrides[lineId]) state.devis.overrides[lineId] = {};
+        state.devis.overrides[lineId][field] = parsedVal;
+      }
+      saveState();
+      render();
+    }
+
+    function deleteLine(lineId, isCustom) {
+      if (isCustom) {
+        state.devis.customLines = state.devis.customLines.filter(c => c.id !== lineId);
+      } else {
+        if (!state.devis.overrides[lineId]) state.devis.overrides[lineId] = {};
+        state.devis.overrides[lineId].deleted = true;
+      }
+      saveState('Ligne retirée');
+      render();
+    }
+
+    function setTva(rate) {
+      state.devis.tvaRate = rate;
+      saveState();
+      render();
+    }
+
+    function setDiscountValue(val) {
+      state.devis.discountValue = Math.max(0, parseFloat(val) || 0);
+      saveState();
+      render();
+    }
+
+    function toggleDiscountType() {
+      state.devis.discountType = state.devis.discountType === 'percent' ? 'amount' : 'percent';
+      saveState();
+      render();
+    }
+
+    function updateArtisan(field, val) {
+      state.artisan[field] = val;
+      saveState();
+    }
+
+    function openCustomLineModal() {
+      document.getElementById('custom-line-desc').value = '';
+      document.getElementById('custom-line-qty').value = '1';
+      document.getElementById('custom-line-price').value = '95';
+      openModal('modal-custom-line');
+    }
+
+    function fillCustomPreset(desc, qty, price) {
+      document.getElementById('custom-line-desc').value = desc;
+      document.getElementById('custom-line-qty').value = qty;
+      document.getElementById('custom-line-price').value = price;
+    }
+
+    function confirmAddCustomLine() {
+      const desc = document.getElementById('custom-line-desc').value.trim();
+      const qty = parseFloat(document.getElementById('custom-line-qty').value) || 1;
+      const unitPrice = parseFloat(document.getElementById('custom-line-price').value) || 0;
+      if (!desc) {
+        showToast('Veuillez saisir une désignation');
+        return;
+      }
+      state.devis.customLines.push({
+        id: 'custom_' + Date.now(),
+        desc,
+        qty,
+        unitPrice
+      });
+      closeModal('modal-custom-line');
+      saveState('Ligne ajoutée au devis');
+      render();
+    }
+
+    function copyQuoteSummary() {
+      const totals = computeTotals();
+      const c = state.client;
+      let text = `💧 DEVIS ESTIMATIF - ${state.artisan.company}\n`;
+      text += `Date : ${c.date}\n`;
+      if (c.name) text += `Client : ${c.name}\n`;
+      if (c.address) text += `Chantier : ${c.address} (${c.type})\n`;
+      text += `\n--- DÉTAIL ---\n`;
+      totals.lines.forEach(l => {
+        text += `• ${l.qty} x ${l.desc} : ${formatEuro(l.qty * l.unitPrice)} HT\n`;
+      });
+      text += `\nTotal HT : ${formatEuro(totals.totalHT)}\n`;
+      text += `TVA (${totals.tvaRate}%) : ${formatEuro(totals.tvaAmount)}\n`;
+      text += `TOTAL TTC ESTIMÉ : ${formatEuro(totals.totalTTC)}\n`;
+      text += `\nContact : ${state.artisan.phone}\n`;
+      text += `Devis réalisé avec un outil créé par WWW.DIGITAL-CASTEL.FR - L'artisan de votre visibilité numérique — Tous droits réservés.`;
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Résumé copié ! Prêt à coller dans SMS / WhatsApp');
+      } catch (e) {
+        showToast('Impossible de copier automatiquement');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function confirmResetApp() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = getDefaultState();
+      closeModal('modal-reset');
+      showToast('Nouveau chantier prêt !');
+      render();
+    }
+
+    function escapeHtml(str) {
+      if (str === undefined || str === null) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      hydrateBranding();
+      render();
+    });
+  </script>
+</body>
+</html>
